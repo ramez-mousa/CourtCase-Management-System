@@ -1,0 +1,1 @@
+﻿using CourtCaseSystem.Frontend.Models; namespace CourtCaseSystem.Frontend.Helpers { public static class CurrentSession { public static UserSessionDto? CurrentUser { get; set; } } }
