@@ -1,304 +1,338 @@
+# نظام إدارة ملفات القضايا والمحاكم
+## توثيق مخطط قاعدة البيانات
 
-# CourtCase Management System
-## Database Schema Documentation
+### 1. معلومات المشروع
 
-### 1. Project Information
-
-- Project Name: CourtCase-Management-System
-- Database Name: CourtCaseDB
-- Database Management System: Microsoft SQL Server
-- Database Owner: Muhammad Ward
-- Architecture: ASP.NET Core 8 Web API + WPF (.NET 8) + SQL Server
-
----
-
-### 2. Database Overview
-
-The CourtCaseDB database is responsible for storing and managing:
-
-- Case categories.
-- Lawyer accounts.
-- Judge accounts.
-- Court cases.
-- Case committee assignments and judge notes.
-
-The database consists of exactly five main tables:
-
-1. CrimeCategories
-2. Lawyers
-3. Judges
-4. Cases
-5. CaseCommittee
+- **اسم المشروع:** CourtCase-Management-System
+- **اسم قاعدة البيانات:** `CourtCaseDB`
+- **نظام إدارة قواعد البيانات:** Microsoft SQL Server
+- **مسؤول قاعدة البيانات:** Muhammad Ward
+- **المعمارية:** ASP.NET Core 8 Web API + WPF (.NET 8) + SQL Server
 
 ---
 
-### 3. Database Tables
+### 2. نظرة عامة على قاعدة البيانات
 
-#### 3.1 CrimeCategories
+تتولى قاعدة البيانات `CourtCaseDB` تخزين وإدارة تصنيفات القضايا، وحسابات المحامين، وحسابات القضاة، والقضايا، وتعيينات أعضاء اللجان القضائية.
 
-Stores the four fixed case categories.
+تتضمن قاعدة البيانات خمسة جداول أساسية مطلوبة من التطبيق ضمن المخطط `dbo`، وهي:
 
-| Column Name | Data Type | Constraints |
+1. `CrimeCategories`
+2. `Lawyers`
+3. `Judges`
+4. `Cases`
+5. `CaseCommittee`
+
+تتحقق اختبارات التحقق من وجود هذه الجداول الخمسة، لكنها تسمح بوجود جداول إضافية مستقبلًا عند توسيع المشروع.
+
+---
+
+### 3. الجداول والأعمدة
+
+#### 3.1 جدول `CrimeCategories`
+
+يخزن تصنيفات القضايا الأربعة الثابتة.
+
+| اسم العمود | نوع البيانات | القيود |
 |---|---|---|
-| CategoryId | INT | PRIMARY KEY, NOT NULL |
-| CategoryName | NVARCHAR(100) | NOT NULL |
+| `CategoryId` | `INT` | مفتاح أساسي، لا يقبل NULL |
+| `CategoryName` | `NVARCHAR(100)` | لا يقبل NULL |
 
-Fixed category records:
+سجلات التصنيفات المرجعية الثابتة المطلوبة في العقد:
 
-| CategoryId | CategoryName |
-|---|---|
-| 1 | Felonies |
-| 2 | Misdemeanors |
-| 3 | CivilCommercial |
-| 4 | Administrative |
+| CategoryId | CategoryName | الوصف بالعربية |
+|---:|---|---|
+| 1 | `Felonies` | جنايات |
+| 2 | `Misdemeanors` | جنح |
+| 3 | `CivilCommercial` | مدنية تجارية |
+| 4 | `Administrative` | إدارية |
 
----
+أرقام التصنيفات الأربعة وأسماؤها ثابتة بموجب عقد المشروع.
 
-#### 3.2 Lawyers
+وعلى خلاف حسابات المستخدمين والقضايا، يتم التحقق من مجموعة التصنيفات باعتبارها مجموعة مرجعية ثابتة ومحددة بالكامل.
 
-Stores lawyer account information.
+#### 3.2 جدول `Lawyers`
 
-| Column Name | Data Type | Constraints |
+يخزن بيانات حسابات المحامين.
+
+| اسم العمود | نوع البيانات | القيود |
 |---|---|---|
-| LawyerId | INT IDENTITY(1,1) | PRIMARY KEY, NOT NULL |
-| LawyerCode | NVARCHAR(50) | UNIQUE, NOT NULL |
-| FullName | NVARCHAR(150) | NOT NULL |
-| CountryCode | NVARCHAR(10) | NOT NULL |
-| PasswordHash | NVARCHAR(256) | NOT NULL |
+| `LawyerId` | `INT IDENTITY(1,1)` | مفتاح أساسي، لا يقبل NULL |
+| `LawyerCode` | `NVARCHAR(50)` | فريد، لا يقبل NULL |
+| `FullName` | `NVARCHAR(150)` | لا يقبل NULL |
+| `CountryCode` | `NVARCHAR(10)` | لا يقبل NULL |
+| `PasswordHash` | `NVARCHAR(256)` | لا يقبل NULL |
 
----
+#### 3.3 جدول `Judges`
 
-#### 3.3 Judges
+يخزن بيانات حسابات القاضي العام وقضاة اللجنة.
 
-Stores general judge and committee judge account information.
-
-| Column Name | Data Type | Constraints |
+| اسم العمود | نوع البيانات | القيود |
 |---|---|---|
-| JudgeId | INT IDENTITY(1,1) | PRIMARY KEY, NOT NULL |
-| JudgeCode | NVARCHAR(50) | UNIQUE, NOT NULL |
-| FullName | NVARCHAR(150) | NOT NULL |
-| IsGeneralJudge | BIT | NOT NULL, DEFAULT 0 |
-| PasswordHash | NVARCHAR(256) | NOT NULL |
+| `JudgeId` | `INT IDENTITY(1,1)` | مفتاح أساسي، لا يقبل NULL |
+| `JudgeCode` | `NVARCHAR(50)` | فريد، لا يقبل NULL |
+| `FullName` | `NVARCHAR(150)` | لا يقبل NULL |
+| `IsGeneralJudge` | `BIT` | لا يقبل NULL، والقيمة الافتراضية 0 |
+| `PasswordHash` | `NVARCHAR(256)` | لا يقبل NULL |
 
-The IsGeneralJudge column identifies the general judge:
+يحدد العمود `IsGeneralJudge` نوع القاضي:
 
-- 1 = General Judge
-- 0 = Committee Judge
+- `1` = القاضي العام.
+- `0` = قاضي لجنة.
 
----
+#### 3.4 جدول `Cases`
 
-#### 3.4 Cases
+يخزن المعلومات الخاصة بالقضايا.
 
-Stores the court case information.
-
-| Column Name | Data Type | Constraints |
+| اسم العمود | نوع البيانات | القيود |
 |---|---|---|
-| CaseId | INT IDENTITY(1,1) | PRIMARY KEY, NOT NULL |
-| CaseNumber | NVARCHAR(50) | UNIQUE, NOT NULL |
-| LawyerId | INT | FOREIGN KEY, NOT NULL |
-| CategoryId | INT | FOREIGN KEY, NOT NULL |
-| Title | NVARCHAR(200) | NOT NULL |
-| Description | NVARCHAR(MAX) | NOT NULL |
-| Status | INT | NOT NULL, CHECK (1, 2, 3, 4) |
-| CreatedAt | DATETIME2 | NOT NULL, DEFAULT GETUTCDATE() |
-| ApprovedAt | DATETIME2 | NULL |
-| ClosedAt | DATETIME2 | NULL |
-| FinalDecision | NVARCHAR(MAX) | NULL |
-| ExportedFilePath | NVARCHAR(500) | NULL |
+| `CaseId` | `INT IDENTITY(1,1)` | مفتاح أساسي، لا يقبل NULL |
+| `CaseNumber` | `NVARCHAR(50)` | فريد، لا يقبل NULL |
+| `LawyerId` | `INT` | مفتاح خارجي يشير إلى المحامين، لا يقبل NULL |
+| `CategoryId` | `INT` | مفتاح خارجي يشير إلى التصنيفات، لا يقبل NULL |
+| `Title` | `NVARCHAR(200)` | لا يقبل NULL |
+| `Description` | `NVARCHAR(MAX)` | لا يقبل NULL |
+| `Status` | `INT` | لا يقبل NULL، والقيم المسموحة 1 و2 و3 و4 |
+| `CreatedAt` | `DATETIME2` | لا يقبل NULL، والقيمة الافتراضية `GETUTCDATE()` |
+| `ApprovedAt` | `DATETIME2` | يقبل NULL |
+| `ClosedAt` | `DATETIME2` | يقبل NULL |
+| `FinalDecision` | `NVARCHAR(MAX)` | يقبل NULL |
+| `ExportedFilePath` | `NVARCHAR(500)` | يقبل NULL |
 
-Foreign Keys:
+يحمل الجدول المفتاحين الخارجيين التاليين:
 
-- LawyerId references Lawyers(LawyerId).
-- CategoryId references CrimeCategories(CategoryId).
+- `LawyerId` يشير إلى `Lawyers(LawyerId)`.
+- `CategoryId` يشير إلى `CrimeCategories(CategoryId)`.
 
-The ExportedFilePath column stores the reference path of the exported case document inside the CasesFiles directory.
+يخزن العمود `ExportedFilePath` المسار أو المرجع الذي يحدد موقع ملف القضية المصدّر والمحـفوظ داخل مجلد `CasesFiles`.
 
-It is nullable because a case may not have an exported document yet.
+يسمح هذا العمود بالقيمة NULL لأن القضية قد تكون مسودة أو لم يتم تصدير ملف لها بعد.
 
----
+#### 3.5 جدول `CaseCommittee`
 
-#### 3.5 CaseCommittee
+يخزن القضاة المعيّنين لكل قضية والملاحظات التي يسجلونها.
 
-Stores the judges assigned to each case and their notes.
-
-| Column Name | Data Type | Constraints |
+| اسم العمود | نوع البيانات | القيود |
 |---|---|---|
-| CaseId | INT | FOREIGN KEY, NOT NULL |
-| JudgeId | INT | FOREIGN KEY, NOT NULL |
-| AssignedAt | DATETIME2 | NOT NULL, DEFAULT GETUTCDATE() |
-| Notes | NVARCHAR(MAX) | NULL |
+| `CaseId` | `INT` | مفتاح خارجي، لا يقبل NULL |
+| `JudgeId` | `INT` | مفتاح خارجي، لا يقبل NULL |
+| `AssignedAt` | `DATETIME2` | لا يقبل NULL، والقيمة الافتراضية `GETUTCDATE()` |
+| `Notes` | `NVARCHAR(MAX)` | يقبل NULL |
 
-Primary Key:
+المفتاح الأساسي مركب من العمودين:
 
-- Composite Primary Key (CaseId, JudgeId).
+`(CaseId, JudgeId)`
 
-Foreign Keys:
-
-- CaseId references Cases(CaseId).
-- JudgeId references Judges(JudgeId).
-
-The composite primary key prevents assigning the same judge to the same case more than once.
+يمنع هذا المفتاح تعيين القاضي نفسه إلى القضية نفسها أكثر من مرة.
 
 ---
 
-### 4. Relationships
+### 4. العلاقات بين الجداول
 
-The database contains the following relationships:
+تتضمن قاعدة البيانات العلاقات التالية:
 
-1. Lawyers (1) ---- (Many) Cases
-2. CrimeCategories (1) ---- (Many) Cases
-3. Cases (1) ---- (Many) CaseCommittee
-4. Judges (1) ---- (Many) CaseCommittee
-
-A case can be assigned to multiple judges, and a judge can participate in multiple cases.
-
-The CaseCommittee table implements the many-to-many relationship between Cases and Judges.
-
----
-
-### 5. Case Categories
-
-The system uses four fixed case categories:
-
-| ID | Category | Description |
+| الجدول الأب | الجدول الابن | نوع العلاقة |
 |---|---|---|
-| 1 | Felonies | جنايات |
-| 2 | Misdemeanors | جنح |
-| 3 | CivilCommercial | مدنية تجارية |
-| 4 | Administrative | إدارية |
+| `Lawyers` | `Cases` | المحامي الواحد يمكن أن يمتلك عدة قضايا |
+| `CrimeCategories` | `Cases` | التصنيف الواحد يمكن أن يرتبط بعدة قضايا |
+| `Cases` | `CaseCommittee` | القضية الواحدة يمكن أن تضم عدة تعيينات لأعضاء اللجنة |
+| `Judges` | `CaseCommittee` | القاضي الواحد يمكن تعيينه في عدة قضايا |
 
-These category IDs are fixed and shared with the Backend API and WPF application.
-
----
-
-### 6. Case Statuses
-
-The Cases.Status column uses four fixed values:
-
-| ID | Status | Description |
-|---|---|---|
-| 1 | Draft | مسودة |
-| 2 | SubmittedToCourt | مرسلة للمحكمة |
-| 3 | UnderReview | قيد النظر |
-| 4 | Closed | مغلقة / محكومة |
-
-The database enforces that Status must be one of these four values.
-
-The application workflow controls the permitted transitions and editing permissions.
+ينفذ جدول `CaseCommittee` علاقة متعدد إلى متعدد (Many-to-Many) بين جدولي `Cases` و`Judges`.
 
 ---
 
-### 7. User Roles
+### 5. حالات القضية
 
-The unified application contract defines the following roles:
+يستخدم العمود `Cases.Status` أربع قيم ثابتة:
 
-| ID | Role |
-|---|---|
-| 1 | Lawyer |
-| 2 | GeneralJudge |
-| 3 | CommitteeJudge |
+| الرقم | الحالة | الوصف بالعربية |
+|---:|---|---|
+| 1 | `Draft` | مسودة |
+| 2 | `SubmittedToCourt` | مرسلة للمحكمة |
+| 3 | `UnderReview` | قيد النظر |
+| 4 | `Closed` | مغلقة / محكومة |
 
-Judge classification is stored using Judges.IsGeneralJudge.
+يفرض قيد التحقق في قاعدة البيانات أن تكون قيمة الحالة إحدى القيم الأربع: 1 أو 2 أو 3 أو 4.
 
-The database does not contain a separate Users or Roles table.
-
----
-
-### 8. Password Hashing
-
-According to the Backend programming agreement:
-
-- Hashing Algorithm: SHA-256.
-- Storage Format: Hexadecimal lowercase.
-- Hash Length: 64 characters.
-- Database Column: NVARCHAR(256).
-
-The backend generates and verifies password hashes.
+أما انتقالات الحالات وصلاحيات التعديل والأدوار فيتم التحكم بها من خلال الـ Backend API.
 
 ---
 
-### 9. Initial Test Data
+### 6. أدوار المستخدمين
 
-The seed script initializes the following data:
+يحدد العقد البرمجي الموحد الأدوار التالية:
 
-| Entity | Count |
+| الرقم | الدور |
+|---:|---|
+| 1 | `Lawyer` |
+| 2 | `GeneralJudge` |
+| 3 | `CommitteeJudge` |
+
+يُخزن نوع القاضي باستخدام العمود `Judges.IsGeneralJudge`.
+
+لا تحتوي قاعدة البيانات على جدول مستقل باسم `Users` أو `Roles`.
+
+---
+
+### 7. البيانات التجريبية والحسابات
+
+يقوم ملف Seed بإدخال تصنيفات القضايا الأربعة الثابتة، بالإضافة إلى حسابات المحامين والقضاة الأولية المتفق عليها في المشروع.
+
+تتضمن مجموعة البيانات الأولية حاليًا:
+
+| نوع الحساب | العدد |
 |---|---:|
-| Crime Categories | 4 |
-| Lawyers | 2 |
-| General Judges | 1 |
-| Committee Judges | 3 |
+| التصنيفات | 4 |
+| المحامون | 2 |
+| القاضي العام | 1 |
+| قضاة اللجنة | 3 |
 
-Test account codes:
+تُعد هذه الأعداد وهويات الحسابات أمثلة ضمن البيانات الأولية، وليست افتراضات تفرضها اختبارات التحقق العامة.
 
-**Lawyers**
-- 101-SY-LW
-- 102-SY-LW
-
-**Judges**
-- JDG-01: General Judge
-- JDG-02: Committee Judge
-- JDG-03: Committee Judge
-- JDG-04: Committee Judge
-
-The account names and password hashes are maintained in the seed SQL script.
+لا تعتمد الاختبارات على أسماء الحسابات أو أكوادها أو أعدادها الثابتة، وإنما تتحقق من الحقول المطلوبة لجميع سجلات الحسابات الموجودة حاليًا في قاعدة البيانات.
 
 ---
 
-### 10. Database Constraints
+### 8. تشفير كلمات المرور (Password Hashing)
 
-The database uses the following constraints:
+وفق الاتفاق المعتمد مع مسؤول الـ Backend:
 
-- Primary Keys to uniquely identify records.
-- Foreign Keys to maintain referential integrity.
-- UNIQUE constraints for LawyerCode, JudgeCode, and CaseNumber.
-- NOT NULL constraints for required fields.
-- DEFAULT constraints for timestamps and judge classification.
-- CHECK constraint to restrict case status values.
-- Composite Primary Key in CaseCommittee to prevent duplicate judge assignments.
+- خوارزمية التجزئة: `SHA-256`.
+- تنسيق التخزين: أحرف سداسية عشرية صغيرة (Hex Lowercase).
+- طول قيمة Hash: 64 محرفًا.
+- عمود التخزين: `PasswordHash NVARCHAR(256)`.
+
+يجب أن يستخدم التطبيق الترميز النصي وطريقة توحيد النص نفسها عند إنشاء Hash والتحقق منه.
+
+يتحقق اختبار قاعدة البيانات من أن جميع قيم Hash المخزنة تتبع التنسيق المطلوب: 64 محرفًا سداسيًا عشريًا صغيرًا.
+
+لا يقارن الاختبار قيم Hash بكلمات مرور تجريبية ثابتة، ولا يستطيع إثبات أن كلمة مرور معينة ستنجح في تسجيل الدخول.
+
+يجب التحقق من نجاح المصادقة من خلال اختبار تكامل في Backend باستخدام آلية التجزئة الفعلية التي يعتمدها التطبيق.
 
 ---
 
-### 11. SQL Scripts
+### 9. قيود قاعدة البيانات
 
-The database scripts are organized as follows:
+تستخدم قاعدة البيانات القيود التالية:
+
+- المفاتيح الأساسية (Primary Keys) لضمان التميّز الفريد للسجلات في الجداول الخمسة.
+- المفاتيح الخارجية (Foreign Keys) للحفاظ على التكامل المرجعي بين الجداول.
+- قيود التفرد (UNIQUE) للأعمدة `LawyerCode` و`JudgeCode` و`CaseNumber`.
+- قيود `NOT NULL` للأعمدة المطلوبة.
+- القيم الافتراضية (DEFAULT) للتواريخ وتصنيف القاضي.
+- قيد `CHECK` لتحديد قيم حالات القضية المسموحة.
+- مفتاح أساسي مركب في `CaseCommittee` لمنع تكرار تعيين القاضي نفسه إلى القضية نفسها.
+
+---
+
+### 10. ملفات SQL وبنية المجلدات في المستودع
 
 ```text
 database/
-│
 ├── schema/
 │   └── 01_create_tables.sql
-│
 ├── seed/
 │   └── 02_seed_data.sql
-│
+├── tests/
+│   └── database_tests.sql
 └── backups/
     └── court_backup_v1.bak
 ```
 
-**01_create_tables.sql**
+**`schema/01_create_tables.sql`**
 
-Creates the CourtCaseDB database and its five tables, including primary keys, foreign keys, and constraints.
+ينشئ قاعدة البيانات `CourtCaseDB` إذا لم تكن موجودة، وينشئ جداول التطبيق الخمسة مع مفاتيحها وقيودها. لا يحذف الجداول الموجودة ولا يستبدلها.
 
-**02_seed_data.sql**
+**`seed/02_seed_data.sql`**
 
-Inserts the four fixed case categories and initializes the lawyer and judge test accounts.
+يدخل التصنيفات الأربعة الثابتة، ويُدخل أو يحدّث حسابات المحامين والقضاة الأولية المتفق عليها.
 
-**court_backup_v1.bak**
+**`tests/database_tests.sql`**
 
-Contains the full SQL Server database backup.
+ينفذ اختبارات عامة للقراءة والتحقق من بنية الجداول وسلامة جميع السجلات الموجودة. لا يشترط وجود أسماء أو أكواد محددة للمحامين والقضاة، ولا أعداد ثابتة للحسابات أو القضايا أو تعيينات اللجنة، ولا قيم Hash تجريبية ثابتة.
+
+**`backups/court_backup_v1.bak`**
+
+يحتوي على النسخة الاحتياطية الكاملة لقاعدة بيانات SQL Server. يجب تحديث هذه النسخة بعد إجراء أي تغييرات على قاعدة البيانات.
 
 ---
 
-### 12. Project Responsibility
+### 11. اختبارات التحقق من قاعدة البيانات
 
-Database Design and Implementation:
+يحتوي الملف `database/tests/database_tests.sql` على 15 اختبارًا عامًا للتحقق من قاعدة البيانات:
 
-**Muhammad Ward – Database Developer**
+| رقم الاختبار | ما الذي يتحقق منه؟ | هل يعتمد على البيانات؟ |
+|---:|---|---|
+| T01 | التأكد من وجود الجداول الخمسة المطلوبة ضمن `dbo`، مع السماح بوجود جداول إضافية. | لا |
+| T02 | فحص الأعمدة المطلوبة وأنواع بياناتها وأطوالها وقابلية NULL وإعدادات IDENTITY، مع السماح بوجود أعمدة إضافية. | لا |
+| T03 | فحص أعمدة المفاتيح الأساسية وترتيبها. | لا |
+| T04 | فحص قيود التفرد للأعمدة `LawyerCode` و`JudgeCode` و`CaseNumber`. | لا |
+| T05 | فحص العلاقات الخارجية الأربعة والتأكد من أنها مفعّلة وموثوقة (Enabled and Trusted). | لا |
+| T06 | التحقق من وجود قيد CHECK مفعّل وموثوق على جدول `Cases`، وأنه يقيّد عمود `Status` بالقيم الأربع المسموحة، دون الاعتماد على اسم ثابت للقيد. | لا |
+| T07 | التأكد من أن `Cases.ExportedFilePath` من النوع `NVARCHAR(500) NULL`. | لا |
+| T08 | التأكد من أن `Cases.FinalDecision` من النوع `NVARCHAR(MAX) NULL`. | لا |
+| T09 | فحص تعبيرات القيم الافتراضية المطلوبة لنوع القاضي والتواريخ بتوقيت UTC. | لا |
+| T10 | التحقق من التصنيفات الأربعة الثابتة المطلوبة في العقد. | بيانات مرجعية ثابتة |
+| T11 | التأكد من أن جميع سجلات المحامين الموجودة تحتوي على كود واسم ورمز بلد وHash غير فارغ. | نعم، يفحص جميع السجلات الموجودة |
+| T12 | التأكد من أن جميع سجلات القضاة تحتوي على القيم المطلوبة، ووجود قاضٍ عام واحد بالضبط عند وجود سجلات قضاة. | نعم، يفحص جميع السجلات الموجودة |
+| T13 | التأكد من أن جميع قيم Hash الموجودة تتكون من 64 محرفًا سداسيًا عشريًا صغيرًا. | نعم، يفحص جميع السجلات الموجودة |
+| T14 | التأكد من أن كل قضية موجودة تحتوي على حالة مسموحة ومراجع صحيحة وغير فارغة للمحامي والتصنيف. | نعم، يفحص جميع السجلات الموجودة |
+| T15 | التأكد من أن كل تعيين موجود للجنة يحتوي على مراجع صحيحة وغير فارغة للقضية والقاضي، ولا يحتوي على تكرار للزوج نفسه من القضية والقاضي. | نعم، يفحص جميع السجلات الموجودة |
 
-Technology:
+#### ما الذي يجعل مجموعة الاختبارات عامة وديناميكية؟
 
-Microsoft SQL Server
+- لا تشترط وجود محاميين بالضبط أو أربعة قضاة بالضبط.
+- لا تبحث عن أسماء تجريبية أو أكواد حسابات ثابتة.
+- لا تقارن قيم Hash المخزنة بقيم ثابتة لكلمات مرور تجريبية.
+- تفحص جميع السجلات الموجودة؛ لذلك تستمر بالعمل عند إضافة حسابات أو قضايا أو تعيينات جديدة أو حذفها.
+- تشمل عمليات التحقق السجلات الجديدة تلقائيًا عند تشغيل الاختبارات مرة أخرى.
+- تسمح بأن يكون جدول `Cases` أو جدول `CaseCommittee` فارغًا قبل بدء إدخال البيانات التشغيلية.
+- تستمر في التحقق من التصنيفات الثابتة لأن أرقامها وأسماءها محددة صراحةً في عقد المشروع.
+- تستمر في التحقق من بنية الجداول المتفق عليها ومن قاعدة العمل التي تشترط وجود قاضٍ عام واحد بالضبط عند وجود سجلات قضاة. أما إذا كان جدول القضاة فارغًا قبل إدخال بيانات Seed، فلا يعتبر ذلك فشلًا.
 
-Project:
+#### كيفية تشغيل الاختبارات
 
-CourtCase-Management-System
+1. افتح الملف `database/tests/database_tests.sql` باستخدام SQL Server Management Studio (SSMS).
+2. تأكد من أن السكربت يستهدف قاعدة البيانات `CourtCaseDB`.
+3. نفّذ السكربت باستخدام `Execute`.
+4. راجع جدول النتائج وتأكد من أن حالة جميع الاختبارات هي `PASS`.
+
+الاختبارات مخصصة للقراءة والتحقق فقط فيما يتعلق بسجلات التطبيق، ولا تنفذ عمليات إدخال أو تحديث أو حذف لهذه السجلات.
+
+يعرض السكربت نتيجة كل اختبار على شكل `PASS` أو `FAIL`.
+
+إذا فشل اختبار واحد أو أكثر، يرفع السكربت الخطأ `52001`.
+
+وعند نجاح جميع الاختبارات، يعرض الرسالة:
+
+`All 15 general database validation tests passed.`
+
+يتحقق الاختبار T06 من معنى قيد CHECK دون اشتراط اسم ثابت للقيد.
+
+كما يتحقق الاختباران T14 وT15 صراحةً من عدم وجود مراجع فارغة ضمن السجلات المخزنة.
+
+**قيد مهم:** التحقق من تنسيق SHA-256 يفحص شكل القيمة المخزنة فقط، ولا يثبت إمكانية تسجيل الدخول باستخدامها. يجب التحقق من توافق تسجيل الدخول عبر Backend باستخدام الترميز وخوارزمية التجزئة نفسيهما المعتمدين في التطبيق.
+
+تم الإبلاغ سابقًا عن نجاح نسخة الاختبارات القديمة التي تتكون من 13 اختبارًا. أما النسخة العامة الحالية التي تتكون من 15 اختبارًا فتُعد مجموعة مستقلة، ويجب تنفيذها بشكل منفصل قبل اعتماد نتائجها على أنها ناجحة.
+
+---
+
+### 12. التحقق من النسخة الاحتياطية
+
+بعد إنشاء النسخة الاحتياطية الكاملة لقاعدة البيانات، يجب التحقق من إمكانية قراءتها باستخدام الأمر `RESTORE VERIFYONLY` في SQL Server.
+
+يُجرى هذا الفحص باستخدام المسار المحلي الفعلي للملف `court_backup_v1.bak`.
+
+يُعد هذا الفحص منفصلًا عن اختبارات `database_tests.sql`، لأن مسار النسخة الاحتياطية يختلف من جهاز إلى آخر.
+
+---
+
+### 13. مسؤولية قاعدة البيانات
+
+**المسؤول:** Mohammad Ward — مطوّر قاعدة البيانات.
+
+**التقنية:** Microsoft SQL Server.
+
+**المشروع:** CourtCase-Management-System
