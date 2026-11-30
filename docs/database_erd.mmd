@@ -1,0 +1,55 @@
+erDiagram
+    CrimeCategories {
+        INT CategoryId PK
+        NVARCHAR(100) CategoryName "NOT NULL"
+    }
+
+    Lawyers {
+        INT LawyerId PK "IDENTITY(1,1)"
+        NVARCHAR(50) LawyerCode UK "NOT NULL"
+        NVARCHAR(150) FullName "NOT NULL"
+        NVARCHAR(10) CountryCode "NOT NULL"
+        NVARCHAR(256) PasswordHash "NOT NULL"
+    }
+
+    Judges {
+        INT JudgeId PK "IDENTITY(1,1)"
+        NVARCHAR(50) JudgeCode UK "NOT NULL"
+        NVARCHAR(150) FullName "NOT NULL"
+        BIT IsGeneralJudge "NOT NULL, DEFAULT 0"
+        NVARCHAR(256) PasswordHash "NOT NULL"
+    }
+
+    Cases {
+        INT CaseId PK "IDENTITY(1,1)"
+        NVARCHAR(50) CaseNumber UK "NOT NULL"
+        INT LawyerId FK "NOT NULL"
+        INT CategoryId FK "NOT NULL"
+        NVARCHAR(200) Title "NOT NULL"
+        NVARCHAR(MAX) Description "NOT NULL"
+        INT Status "NOT NULL, CHECK 1 2 3 4"
+        DATETIME2 CreatedAt "NOT NULL, DEFAULT GETUTCDATE()"
+        DATETIME2 ApprovedAt "NULL"
+        DATETIME2 ClosedAt "NULL"
+        NVARCHAR(MAX) FinalDecision "NULL"
+        NVARCHAR(500) ExportedFilePath "NULL"
+    }
+
+    CaseCommittee {
+        INT CaseId PK, FK "NOT NULL, COMPOSITE PRIMARY KEY"
+        INT JudgeId PK, FK "NOT NULL, COMPOSITE PRIMARY KEY"
+        DATETIME2 AssignedAt "NOT NULL, DEFAULT GETUTCDATE()"
+        NVARCHAR(MAX) Notes "NULL"
+    }
+
+    Lawyers ||--o{ Cases : submits
+    CrimeCategories ||--o{ Cases : classifies
+    Cases ||--o{ CaseCommittee : has_assignments
+    Judges ||--o{ CaseCommittee : receives_assignments
+
+%% Contract notes:
+%% CaseCommittee has a composite primary key: (CaseId, JudgeId).
+%% CrimeCategories has four fixed records: IDs 1, 2, 3, and 4.
+%% Cases.Status is restricted to 1, 2, 3, and 4.
+%% IsGeneralJudge = 1 identifies the general judge; 0 identifies committee judges.
+%% UserRole, CaseCategory, and CaseStatus are application enums, not separate database tables.
