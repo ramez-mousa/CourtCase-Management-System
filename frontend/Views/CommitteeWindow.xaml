@@ -1,7 +1,7 @@
 ﻿<Window x:Class="CourtCaseSystem.Frontend.Views.CommitteeWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="لوحة لجنة القضاة - CourtCaseSystem"
+       Title="لوحة لجنة القضاة - نظام إدارة القضايا"
         Height="580" Width="940"
         WindowStartupLocation="CenterScreen"
         FlowDirection="RightToLeft"

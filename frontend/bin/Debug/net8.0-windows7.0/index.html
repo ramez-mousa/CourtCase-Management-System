@@ -1,0 +1,328 @@
+﻿<!DOCTYPE html>
+<html lang='ar' dir='rtl'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>تقرير اختبارات الواجهة الأمامية | Institutional Emerald</title>
+    <style>
+        :root {
+            --primary-dark: #064E3B;
+            --primary: #047857;
+            --primary-hover: #059669;
+            --soft-emerald: #ECFDF5;
+            --app-bg: #F8FAFC;
+            --border-subtle: #D1FAE5;
+            --text-main: #0F172A;
+            --text-muted: #475569;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: var(--app-bg); color: var(--text-main); line-height: 1.6; }
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 28px 40px;
+            border-bottom: 4px solid #10B981;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        header h1 { font-size: 1.55rem; font-weight: 700; }
+        header p { color: var(--border-subtle); font-size: 0.92rem; margin-top: 4px; }
+        .timestamp {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(209,250,229,0.35);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            direction: ltr;
+        }
+        .container { max-width: 1200px; margin: 28px auto; padding: 0 20px; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: white;
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(6, 78, 59, 0.04);
+        }
+        .stat-card span { color: var(--text-muted); font-size: 0.9rem; font-weight: 600; }
+        .stat-card h2 { font-size: 2rem; color: var(--primary-dark); margin-top: 6px; }
+        .stat-card.fail-card h2 { color: #DC2626; }
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .filter-btns { display: flex; gap: 10px; }
+        .btn {
+            padding: 9px 18px;
+            border-radius: 8px;
+            border: 1px solid var(--primary);
+            background: var(--soft-emerald);
+            color: var(--primary-dark);
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn.active, .btn:hover { background: var(--primary); color: white; }
+        .table-wrapper {
+            background: white;
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 4px 12px rgba(6, 78, 59, 0.05);
+        }
+        table { width: 100%; border-collapse: collapse; text-align: right; }
+        th {
+            background: var(--soft-emerald);
+            color: var(--primary-dark);
+            padding: 14px 16px;
+            font-size: 0.92rem;
+            border-bottom: 2px solid var(--border-subtle);
+        }
+        td {
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--soft-emerald);
+            font-size: 0.92rem;
+        }
+        tr:hover { background: #F0FDF4; }
+        .module-tag {
+            background: var(--soft-emerald);
+            color: var(--primary-dark);
+            border: 1px solid var(--border-subtle);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .code-cell code {
+            background: #F1F5F9;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-family: Consolas, monospace;
+            font-size: 0.84rem;
+            color: #1E293B;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+        .badge-pass { background: #D1FAE5; color: #065F46; }
+        .badge-fail { background: #FEE2E2; color: #991B1B; }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>تقرير الاختبار الشامل لنظام إدارة القضايا (Frontend QA)</h1>
+            <p>CourtCaseSystem.Frontend (.NET 8 WPF) — الهوية البصرية Institutional Emerald</p>
+        </div>
+        <div class='timestamp'>1448-06-20 19:58:37</div>
+    </header>
+
+    <div class='container'>
+        <div class='stats-grid'>
+            <div class='stat-card'>
+                <span>إجمالي الحالات المختبرة</span>
+                <h2>15</h2>
+            </div>
+            <div class='stat-card'>
+                <span>الاختبارات الناجحة (Passed)</span>
+                <h2>15</h2>
+            </div>
+            <div class='stat-card '>
+                <span>الاختبارات الفاشلة (Failed)</span>
+                <h2>0</h2>
+            </div>
+            <div class='stat-card'>
+                <span>نسبة الجاهزية</span>
+                <h2>100%</h2>
+            </div>
+        </div>
+
+        <div class='toolbar'>
+            <div class='filter-btns'>
+                <button class='btn active' onclick="filterRows('all', this)">عرض الكل (15)</button>
+                <button class='btn' onclick="filterRows('pass', this)">الناجحة (15)</button>
+                <button class='btn' onclick="filterRows('fail', this)">الفاشلة (0)</button>
+            </div>
+        </div>
+
+        <div class='table-wrapper'>
+            <table>
+                <thead>
+                    <tr>
+                        <th>الرمز</th>
+                        <th>الوحدة</th>
+                        <th>وصف الاختبار</th>
+                        <th>المدخل (Input)</th>
+                        <th>الخرج المعالج (Output)</th>
+                        <th>النتيجة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                <tr class='test-row' data-status='pass'>
+                    <td><strong>TC-01</strong></td>
+                    <td><span class='module-tag'>Authentication</span></td>
+                    <td>رفض تسجيل الدخول بحقل فارغ</td>
+                    <td dir='ltr' class='code-cell'><code>UserCode = &quot;&quot;</code></td>
+                    <td dir='ltr' class='code-cell'><code>null (Rejected Safely)</code></td>
+                    <td><span class='badge badge-pass'>PASS ✓</span></td>
+                </tr>
+
+                <tr class='test-row' data-status='pass'>
+                    <td><strong>TC-02</strong></td>
+                    <td><span class='module-tag'>Authentication</span></td>
+                    <td>رفض المسافات الفارغة في المعرف</td>
+                    <td dir='ltr' class='code-cell'><code>UserCode = &quot;   &quot;</code></td>
+                    <td dir='ltr' class='code-cell'><code>null (Rejected Safely)</code></td>
+                    <td><span class='badge badge-pass'>PASS ✓</span></td>
+                </tr>
+
+                <tr class='test-row' data-status='pass'>
+                    <td><strong>TC-03</strong></td>
+                    <td><span class='module-tag'>Authentication</span></td>
+                    <td>رفض معرف مستخدم غير موجود</td>
+                    <td dir='ltr' class='code-cell'><code>UserCode = &quot;INVALID-999&quot;</code></td>
+                    <td dir='ltr' class='code-cell'><code>null (Invalid Credentials)</code></td>
+                    <td><span class='badge badge-pass'>PASS ✓</span></td>
+                </tr>
+
+                <tr class='test-row' data-status='pass'>
+                    <td><strong>TC-04</strong></td>
+                    <td><span class='module-tag'>Authentication</span></td>
+                    <td>توجيه دور المحامي تلقائياً</td>
+                    <td dir='ltr' class='code-cell'><code>UserCode = &quot;101-SY-LW&quot;</code></td>
+                    <td dir='ltr' class='code-cell'><code>Role = Lawyer</code></td>
+                    <td><span class='badge badge-pass'>PASS ✓</span></td>
+                </tr>
+
+                <tr class='test-row' data-status='pass'>
+                    <td><strong>TC-05</strong></td>
+                    <td><span class='module-tag'>Authentication</span></td>
+                    <td>توجيه دور القاضي العام تلقائياً</td>
+                    <td dir='ltr' class='code-cell'><code>UserCode = &quot;JDG-01&quot;</code></td>
+                    <td dir='ltr' class='code-cell'><code>Role = GeneralJudge</code></td>
+                    <td><span class='badge badge-pass'>PASS ✓</span></td>
+                </tr>
+
+                <tr class='test-row' data-status='pass'>
+                    <td><strong>TC-06</strong></td>
+                    <td><span class='module-tag'>Authentication</span></td>
+                    <td>توجيه دور لجنة القضاة تلقائياً</td>
+                    <td dir='ltr' class='code-cell'><code>UserCode = &quot;JDG-02&quot;</code></td>
+                    <td dir='ltr' class='code-cell'><code>Role = CommitteeJudge</code></td>
+                    <td><span class='badge badge-pass'>PASS ✓</span></td>
+                </tr>
+
+                <tr class='test-row' data-status='pass'>
+                    <td><strong>TC-07</strong></td>
+                    <td><span class='module-tag'>Lawyer Dashboard</span></td>
+                    <td>منع إنشاء قضية بعنوان فارغ</td>
+                    <td dir='ltr' class='code-cell'><code>Title = &quot;   &quot;</code></td>
+                    <td dir='ltr' class='code-cell'><code>Validation = False</code></td>
+                    <td><span class='badge badge-pass'>PASS ✓</span></td>
+                </tr>
+
+                <tr class='test-row' data-status='pass'>
+                    <td><strong>TC-08</strong></td>
+                    <td><span class='module-tag'>Lawyer Dashboard</span></td>
+                    <td>إنشاء قضية وحفظها كمسودة</td>
+                    <td dir='ltr' class='code-cell'><code>IsDraft = true</code></td>
+                    <td dir='ltr' class='code-cell'><code>Status = Draft</code></td>
+                    <td><span class='badge badge-pass'>PASS ✓</span></td>
+                </tr>
+
+                <tr class='test-row' data-status='pass'>
+                    <td><strong>TC-09</strong></td>
+                    <td><span class='module-tag'>Lawyer Dashboard</span></td>
+                    <td>تعديل المسودة وإرسالها للمحكمة</td>
+                    <td dir='ltr' class='code-cell'><code>SubmitNow = true</code></td>
+                    <td dir='ltr' class='code-cell'><code>InSubmittedQueue = True</code></td>
+                    <td><span class='badge badge-pass'>PASS ✓</span></td>
+                </tr>
+
+                <tr class='test-row' data-status='pass'>
+                    <td><strong>TC-10</strong></td>
+                    <td><span class='module-tag'>General Judge</span></td>
+                    <td>جلب قائمة القضاة المتاحين للجنة</td>
+                    <td dir='ltr' class='code-cell'><code>GetJudgesAsync()</code></td>
+                    <td dir='ltr' class='code-cell'><code>JudgesCount = 4</code></td>
+                    <td><span class='badge badge-pass'>PASS ✓</span></td>
+                </tr>
+
+                <tr class='test-row' data-status='pass'>
+                    <td><strong>TC-11</strong></td>
+                    <td><span class='module-tag'>General Judge</span></td>
+                    <td>التحقق من شرط عدد أعضاء اللجنة (2 إلى 3)</td>
+                    <td dir='ltr' class='code-cell'><code>Counts = [1, 4]</code></td>
+                    <td dir='ltr' class='code-cell'><code>Rejected (&lt;2 or &gt;3)</code></td>
+                    <td><span class='badge badge-pass'>PASS ✓</span></td>
+                </tr>
+
+                <tr class='test-row' data-status='pass'>
+                    <td><strong>TC-12</strong></td>
+                    <td><span class='module-tag'>General Judge</span></td>
+                    <td>اعتماد القضية وتعيين لجنة من قاضيين</td>
+                    <td dir='ltr' class='code-cell'><code>JudgeIds = [2, 3]</code></td>
+                    <td dir='ltr' class='code-cell'><code>Status = UnderReview</code></td>
+                    <td><span class='badge badge-pass'>PASS ✓</span></td>
+                </tr>
+
+                <tr class='test-row' data-status='pass'>
+                    <td><strong>TC-13</strong></td>
+                    <td><span class='module-tag'>Judicial Committee</span></td>
+                    <td>حفظ ملاحظات المداولة للقضية</td>
+                    <td dir='ltr' class='code-cell'><code>Notes = &quot;Committee...&quot;</code></td>
+                    <td dir='ltr' class='code-cell'><code>Saved = True</code></td>
+                    <td><span class='badge badge-pass'>PASS ✓</span></td>
+                </tr>
+
+                <tr class='test-row' data-status='pass'>
+                    <td><strong>TC-14</strong></td>
+                    <td><span class='module-tag'>Judicial Committee</span></td>
+                    <td>إصدار الحكم النهائي وإغلاق القضية</td>
+                    <td dir='ltr' class='code-cell'><code>FinalDecision = &quot;Final...&quot;</code></td>
+                    <td dir='ltr' class='code-cell'><code>Status = Closed</code></td>
+                    <td><span class='badge badge-pass'>PASS ✓</span></td>
+                </tr>
+
+                <tr class='test-row' data-status='pass'>
+                    <td><strong>TC-15</strong></td>
+                    <td><span class='module-tag'>Security &amp; Integrity</span></td>
+                    <td>منع تعديل القضية بعد إغلاقها</td>
+                    <td dir='ltr' class='code-cell'><code>UpdateCaseAsync(Closed)</code></td>
+                    <td dir='ltr' class='code-cell'><code>Allowed = False</code></td>
+                    <td><span class='badge badge-pass'>PASS ✓</span></td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function filterRows(status, btn) {
+            document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.test-row').forEach(row => {
+                row.style.display = (status === 'all' || row.dataset.status === status) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

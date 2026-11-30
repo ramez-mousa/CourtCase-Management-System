@@ -10,6 +10,7 @@
         <SolidColorBrush x:Key="SoftEmeraldBrush" Color="#ECFDF5"/>
         <SolidColorBrush x:Key="SoftEmeraldTintBrush" Color="#ECFDF5"/>
         <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F8FAFC"/>
+        <SolidColorBrush x:Key="CardSurfaceBrush" Color="#FFFFFF"/>
         <SolidColorBrush x:Key="BorderSubtleBrush" Color="#D1FAE5"/>
         <SolidColorBrush x:Key="CardBorderBrush" Color="#D1FAE5"/>
         <SolidColorBrush x:Key="TextMainBrush" Color="#0F172A"/>

@@ -1,0 +1,20 @@
+﻿CourtCaseSystem.Frontend
+1.0.0.0
+
+winexe
+C#
+.cs
+C:\Users\ACAD CENTER\Documents\CourtCase-Management-System\frontend\obj\Debug\net8.0-windows7.0\
+CourtCaseSystem.Frontend
+none
+false
+TRACE;DEBUG;NET;NET8_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
+C:\Users\ACAD CENTER\Documents\CourtCase-Management-System\frontend\App.xaml
+5154019717
+
+132062883474
+198884638328
+MainWindow.xaml;Views\CommitteeWindow.xaml;Views\GeneralJudgeWindow.xaml;Views\LawyerDashboardWindow.xaml;Views\LoginWindow.xaml;
+
+False
+
