@@ -1,4 +1,5 @@
-﻿using CourtCase.API.Data;
+﻿using System.Text;
+using CourtCase.API.Data;
 using CourtCase.API.DTOs;
 using CourtCase.API.Models;
 using Microsoft.EntityFrameworkCore;
@@ -8,10 +9,16 @@ namespace CourtCase.API.Services;
 public class CaseService
 {
     private readonly AppDbContext _context;
+    private readonly string _casesFolderPath;
 
-    public CaseService(AppDbContext context)
+    public CaseService(AppDbContext context, IConfiguration configuration, IWebHostEnvironment environment)
     {
         _context = context;
+
+        string configuredPath = configuration["StorageSettings:CasesFolderPath"] ?? "../../../CasesFiles";
+        _casesFolderPath = Path.IsPathRooted(configuredPath)
+            ? configuredPath
+            : Path.GetFullPath(Path.Combine(environment.ContentRootPath, configuredPath));
     }
 
     public async Task<CaseDetailsDto?> CreateCaseAsync(CreateCaseDto dto)
@@ -51,7 +58,16 @@ public class CaseService
         _context.Cases.Add(caseEntity);
         await _context.SaveChangesAsync();
 
-        return await GetCaseDetailsAsync(caseEntity.CaseId);
+        var details = await GetCaseDetailsAsync(caseEntity.CaseId);
+        if (details is not null)
+        {
+            string exportedPath = await WriteCaseFileAsync(details);
+            caseEntity.ExportedFilePath = exportedPath;
+            await _context.SaveChangesAsync();
+            details.ExportedFilePath = exportedPath;
+        }
+
+        return details;
     }
 
     public async Task<(bool Success, string? ErrorMessage, CaseDetailsDto? Data)> UpdateCaseAsync(int caseId, UpdateCaseDto dto)
@@ -101,6 +117,14 @@ public class CaseService
         await _context.SaveChangesAsync();
 
         var details = await GetCaseDetailsAsync(caseEntity.CaseId);
+        if (details is not null)
+        {
+            string exportedPath = await WriteCaseFileAsync(details);
+            caseEntity.ExportedFilePath = exportedPath;
+            await _context.SaveChangesAsync();
+            details.ExportedFilePath = exportedPath;
+        }
+
         return (true, null, details);
     }
 
@@ -160,6 +184,7 @@ public class CaseService
                 CreatedAt = c.CreatedAt,
                 VerdictText = c.FinalDecision,
                 DecidedAt = c.ClosedAt,
+                ExportedFilePath = c.ExportedFilePath,
                 CommitteeMembers = c.CommitteeMembers
                     .Select(m => new CommitteeMemberDto
                     {
@@ -187,5 +212,37 @@ public class CaseService
         while (await _context.Cases.AnyAsync(c => c.CaseNumber == candidate));
 
         return candidate;
+    }
+
+    private async Task<string> WriteCaseFileAsync(CaseDetailsDto caseDetails)
+    {
+        Directory.CreateDirectory(_casesFolderPath);
+
+        string safeFileName = $"{caseDetails.CaseNumber}.txt";
+        string fullPath = Path.Combine(_casesFolderPath, safeFileName);
+
+        var sb = new StringBuilder();
+        sb.AppendLine($"رقم القضية: {caseDetails.CaseNumber}");
+        sb.AppendLine($"العنوان: {caseDetails.Title}");
+        sb.AppendLine($"التصنيف: {caseDetails.CategoryName}");
+        sb.AppendLine($"المحامي: {caseDetails.LawyerName} (ID: {caseDetails.LawyerId})");
+        sb.AppendLine($"الحالة: {caseDetails.Status}");
+        sb.AppendLine($"تاريخ الإنشاء (UTC): {caseDetails.CreatedAt:yyyy-MM-dd HH:mm:ss}");
+        sb.AppendLine("----------------------------------------");
+        sb.AppendLine("الوصف:");
+        sb.AppendLine(caseDetails.Description);
+
+        if (!string.IsNullOrWhiteSpace(caseDetails.VerdictText))
+        {
+            sb.AppendLine("----------------------------------------");
+            sb.AppendLine($"الحكم النهائي: {caseDetails.VerdictText}");
+            if (caseDetails.DecidedAt.HasValue)
+            {
+                sb.AppendLine($"تاريخ الحكم (UTC): {caseDetails.DecidedAt.Value:yyyy-MM-dd HH:mm:ss}");
+            }
+        }
+
+        await File.WriteAllTextAsync(fullPath, sb.ToString(), Encoding.UTF8);
+        return fullPath;
     }
 }

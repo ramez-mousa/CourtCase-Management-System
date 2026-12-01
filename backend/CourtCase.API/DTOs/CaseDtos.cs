@@ -45,5 +45,6 @@ public class CaseDetailsDto
     public DateTime CreatedAt { get; set; }
     public string? VerdictText { get; set; }
     public DateTime? DecidedAt { get; set; }
+    public string? ExportedFilePath { get; set; }
     public List<CommitteeMemberDto> CommitteeMembers { get; set; } = new();
 }
