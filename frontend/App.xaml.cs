@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Windows;
 using CourtCaseSystem.Frontend.Helpers;
+using CourtCaseSystem.Frontend.Views;
 
 namespace CourtCaseSystem.Frontend
 {
@@ -17,6 +18,7 @@ namespace CourtCaseSystem.Frontend
             }
 
             base.OnStartup(e);
+            new SplashWindow().Show();
         }
     }
 }

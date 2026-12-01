@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using CourtCaseSystem.Frontend.Helpers;
@@ -21,37 +22,39 @@ namespace CourtCaseSystem.Frontend.Views
         private async System.Threading.Tasks.Task LoadCasesAsync()
         {
             int lawyerId = CurrentSession.CurrentUser?.UserId ?? 1;
-            DgLawyerCases.ItemsSource = await _api.GetLawyerCasesAsync(lawyerId);
+            var cases = await _api.GetLawyerCasesAsync(lawyerId);
+            DgLawyerCases.ItemsSource = cases;
+
+            TxtStatTotal.Text = cases.Count.ToString();
+            TxtStatDraft.Text = cases.Count(c => c.Status == CaseStatus.Draft).ToString();
+            TxtStatActive.Text = cases.Count(c => c.Status == CaseStatus.SubmittedToCourt || c.Status == CaseStatus.UnderReview).ToString();
+            TxtStatClosed.Text = cases.Count(c => c.Status == CaseStatus.Closed).ToString();
         }
 
-        private CaseCategory GetSelectedCategory()
+        private int GetSelectedCategoryId()
         {
             if (CmbCategory.SelectedItem is ComboBoxItem item && int.TryParse(item.Tag?.ToString(), out int val))
-                return (CaseCategory)val;
-            return CaseCategory.Felonies;
+                return val;
+            return 1;
         }
 
-        private void DgLawyerCases_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private async void DgLawyerCases_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            _selectedCase = DgLawyerCases.SelectedItem as CaseFileDto;
-            if (_selectedCase == null) return;
+            var brief = DgLawyerCases.SelectedItem as CaseFileDto;
+            if (brief == null) return;
 
-            TxtTitle.Text = _selectedCase.Title;
-            TxtDescription.Text = _selectedCase.Description;
-            CmbCategory.SelectedIndex = Math.Clamp((int)_selectedCase.Category - 1, 0, 3);
+            var full = await _api.GetCaseDetailsAsync(brief.CaseId) ?? brief;
+            _selectedCase = full;
+
+            TxtTitle.Text = full.Title;
+            TxtDescription.Text = full.Description;
+            CmbCategory.SelectedIndex = Math.Clamp(full.CategoryId - 1, 0, 3);
         }
 
-        private async void BtnCreate_Click(object sender, RoutedEventArgs e)
-        {
-            await SubmitNewCaseAsync(isDraft: false);
-        }
+        private async void BtnCreate_Click(object sender, RoutedEventArgs e) => await SubmitNewCaseAsync(submitImmediately: true);
+        private async void BtnSaveDraft_Click(object sender, RoutedEventArgs e) => await SubmitNewCaseAsync(submitImmediately: false);
 
-        private async void BtnSaveDraft_Click(object sender, RoutedEventArgs e)
-        {
-            await SubmitNewCaseAsync(isDraft: true);
-        }
-
-        private async System.Threading.Tasks.Task SubmitNewCaseAsync(bool isDraft)
+        private async System.Threading.Tasks.Task SubmitNewCaseAsync(bool submitImmediately)
         {
             if (string.IsNullOrWhiteSpace(TxtTitle.Text) || string.IsNullOrWhiteSpace(TxtDescription.Text))
             {
@@ -62,10 +65,10 @@ namespace CourtCaseSystem.Frontend.Views
             var created = await _api.CreateCaseAsync(new CreateCaseRequest
             {
                 LawyerId = CurrentSession.CurrentUser?.UserId ?? 1,
-                Category = GetSelectedCategory(),
+                CategoryId = GetSelectedCategoryId(),
                 Title = TxtTitle.Text.Trim(),
                 Description = TxtDescription.Text.Trim(),
-                IsDraft = isDraft
+                SubmitImmediately = submitImmediately
             });
 
             if (created != null)
@@ -74,7 +77,11 @@ namespace CourtCaseSystem.Frontend.Views
                 TxtTitle.Clear();
                 TxtDescription.Clear();
                 _selectedCase = null;
-                MessageBox.Show(isDraft ? " „ Õ›Ÿ «·ﬁ÷Ì… ﬂ„”Êœ… »‰Ã«Õ." : " „ ≈‰‘«¡ «·ﬁ÷Ì… Ê≈—”«·Â« ··„Õﬂ„… »‰Ã«Õ.");
+                MessageBox.Show(submitImmediately ? " „ ≈‰‘«¡ «·ﬁ÷Ì… Ê≈—”«·Â« ··„Õﬂ„… »‰Ã«Õ." : " „ Õ›Ÿ «·ﬁ÷Ì… ﬂ„”Êœ… »‰Ã«Õ.");
+            }
+            else
+            {
+                MessageBox.Show(" ⁄–— Õ›Ÿ «·ﬁ÷Ì… ›Ì «·”Ì—›—.");
             }
         }
 
@@ -95,10 +102,10 @@ namespace CourtCaseSystem.Frontend.Views
             bool ok = await _api.UpdateCaseAsync(_selectedCase.CaseId, new UpdateCaseRequest
             {
                 LawyerId = CurrentSession.CurrentUser?.UserId ?? 1,
-                Category = GetSelectedCategory(),
+                CategoryId = GetSelectedCategoryId(),
                 Title = TxtTitle.Text.Trim(),
                 Description = TxtDescription.Text.Trim(),
-                SubmitNow = true
+                SubmitForReview = true
             });
 
             if (!ok)
