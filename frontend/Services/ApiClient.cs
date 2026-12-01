@@ -12,7 +12,7 @@ namespace CourtCaseSystem.Frontend.Services
     public class ApiClient
     {
         public static bool UseDemoFallback { get; set; } = false;
-        public static string ApiBaseUrl { get; set; } = "https://localhost:7022/";
+        public static string ApiBaseUrl { get; set; } = "http://localhost:5062/";
 
         private readonly HttpClient _http;
         private static readonly JsonSerializerOptions _jsonOptions = new()
@@ -45,7 +45,7 @@ namespace CourtCaseSystem.Frontend.Services
             _http = new HttpClient(handler)
             {
                 BaseAddress = new Uri(ApiBaseUrl),
-                Timeout = TimeSpan.FromSeconds(10)
+                Timeout = TimeSpan.FromSeconds(30)
             };
         }
 
