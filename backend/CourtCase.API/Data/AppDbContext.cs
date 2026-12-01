@@ -71,7 +71,7 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<CaseCommittee>(entity =>
         {
-            entity.ToTable("CaseCommittees");
+            entity.ToTable("CaseCommittee");
             entity.HasKey(e => new { e.CaseId, e.JudgeId });
 
             entity.HasOne(e => e.Case)

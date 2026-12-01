@@ -2,8 +2,8 @@
 
 public class CaseCommittee
 {
-    public int CaseId { get; set; }
-    public int JudgeId { get; set; }
+    public int CaseId { get; set; } // مفتاح اجنبي مرتبط بالقضية
+    public int JudgeId { get; set; } // مفتاح اجنبي مرتبط بالقاضي
     public DateTime AssignedAt { get; set; }
     public string? Notes { get; set; }
 
