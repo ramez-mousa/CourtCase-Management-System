@@ -7,6 +7,8 @@ public class Lawyer
     public string FullName { get; set; } = string.Empty;
     public string CountryCode { get; set; } = string.Empty;
     public string PasswordHash { get; set; } = string.Empty;
+    public LawyerType LawyerType { get; set; } = LawyerType.CourtLawyer;
+    public bool IsAvailable { get; set; } = true;
 
     public ICollection<CaseFile> Cases { get; set; } = new List<CaseFile>();
 }

@@ -52,6 +52,7 @@ public class CaseService
             Title = dto.Title.Trim(),
             Description = dto.Description.Trim(),
             Status = dto.SubmitImmediately ? CaseStatus.SubmittedToCourt : CaseStatus.Draft,
+            CurrentSessionCount = 0,
             CreatedAt = now
         };
 
@@ -85,10 +86,11 @@ public class CaseService
             return (false, "غير مصرح لك بتعديل هذه القضية.", null);
         }
 
-        // قفل التعديل إذا لم تكن القضية مسودة أو إذا تم اعتمادها مسبقاً
-        if (caseEntity.Status != CaseStatus.Draft || caseEntity.ApprovedAt.HasValue)
+        // يسمح بالتعديل فقط في حالتي المسودة أو المرسلة للمحكمة وقبل الاعتماد/الإغلاق
+        bool isEditableStatus = caseEntity.Status == CaseStatus.Draft || caseEntity.Status == CaseStatus.SubmittedToCourt;
+        if (!isEditableStatus || caseEntity.ApprovedAt.HasValue)
         {
-            return (false, "لا يمكن تعديل القضية بعد اعتمادها أو إرسالها للمحكمة.", null);
+            return (false, "لا يمكن تعديل القضية بعد اعتمادها أو دخولها مراحل التوكيل والجلسات أو الإغلاق.", null);
         }
 
         if (string.IsNullOrWhiteSpace(dto.Title) || string.IsNullOrWhiteSpace(dto.Description))
@@ -109,7 +111,7 @@ public class CaseService
         caseEntity.Title = dto.Title.Trim();
         caseEntity.Description = dto.Description.Trim();
 
-        if (dto.SubmitForReview)
+        if (dto.SubmitForReview && caseEntity.Status == CaseStatus.Draft)
         {
             caseEntity.Status = CaseStatus.SubmittedToCourt;
         }
@@ -140,6 +142,10 @@ public class CaseService
                 Title = c.Title,
                 CategoryName = c.Category.CategoryName,
                 LawyerName = c.Lawyer.FullName,
+                DefendantLawyerId = c.DefendantLawyerId,
+                DefendantLawyerName = c.DefendantLawyer != null ? c.DefendantLawyer.FullName : null,
+                RepresentationSource = c.RepresentationSource.HasValue ? (int)c.RepresentationSource.Value : null,
+                CurrentSessionCount = c.CurrentSessionCount,
                 Status = c.Status,
                 CreatedAt = c.CreatedAt
             })
@@ -150,7 +156,7 @@ public class CaseService
     {
         return await _context.Cases
             .AsNoTracking()
-            .Where(c => c.LawyerId == lawyerId)
+            .Where(c => c.LawyerId == lawyerId || c.DefendantLawyerId == lawyerId)
             .OrderByDescending(c => c.CreatedAt)
             .Select(c => new CaseSummaryDto
             {
@@ -159,6 +165,10 @@ public class CaseService
                 Title = c.Title,
                 CategoryName = c.Category.CategoryName,
                 LawyerName = c.Lawyer.FullName,
+                DefendantLawyerId = c.DefendantLawyerId,
+                DefendantLawyerName = c.DefendantLawyer != null ? c.DefendantLawyer.FullName : null,
+                RepresentationSource = c.RepresentationSource.HasValue ? (int)c.RepresentationSource.Value : null,
+                CurrentSessionCount = c.CurrentSessionCount,
                 Status = c.Status,
                 CreatedAt = c.CreatedAt
             })
@@ -176,6 +186,10 @@ public class CaseService
                 CaseNumber = c.CaseNumber,
                 LawyerId = c.LawyerId,
                 LawyerName = c.Lawyer.FullName,
+                DefendantLawyerId = c.DefendantLawyerId,
+                DefendantLawyerName = c.DefendantLawyer != null ? c.DefendantLawyer.FullName : null,
+                RepresentationSource = c.RepresentationSource.HasValue ? (int)c.RepresentationSource.Value : null,
+                CurrentSessionCount = c.CurrentSessionCount,
                 CategoryId = c.CategoryId,
                 CategoryName = c.Category.CategoryName,
                 Title = c.Title,
@@ -193,6 +207,19 @@ public class CaseService
                         JudgeName = m.Judge.FullName,
                         AssignedAt = m.AssignedAt,
                         Notes = m.Notes
+                    })
+                    .ToList(),
+                Sessions = c.Sessions
+                    .OrderBy(s => s.SessionNumber)
+                    .Select(s => new CaseSessionDto
+                    {
+                        Id = s.Id,
+                        CaseId = s.CaseId,
+                        SessionNumber = s.SessionNumber,
+                        ScheduledAt = s.ScheduledAt,
+                        Notes = s.Notes,
+                        IsVerdictSession = s.IsVerdictSession,
+                        IsCompleted = s.IsCompleted
                     })
                     .ToList()
             })
@@ -225,7 +252,12 @@ public class CaseService
         sb.AppendLine($"رقم القضية: {caseDetails.CaseNumber}");
         sb.AppendLine($"العنوان: {caseDetails.Title}");
         sb.AppendLine($"التصنيف: {caseDetails.CategoryName}");
-        sb.AppendLine($"المحامي: {caseDetails.LawyerName} (ID: {caseDetails.LawyerId})");
+        sb.AppendLine($"محامي المدعي: {caseDetails.LawyerName} (ID: {caseDetails.LawyerId})");
+        if (!string.IsNullOrWhiteSpace(caseDetails.DefendantLawyerName))
+        {
+            sb.AppendLine($"محامي الدفاع: {caseDetails.DefendantLawyerName} (ID: {caseDetails.DefendantLawyerId})");
+        }
+        sb.AppendLine($"عدد الجلسات: {caseDetails.CurrentSessionCount}");
         sb.AppendLine($"الحالة: {caseDetails.Status}");
         sb.AppendLine($"تاريخ الإنشاء (UTC): {caseDetails.CreatedAt:yyyy-MM-dd HH:mm:ss}");
         sb.AppendLine("----------------------------------------");
