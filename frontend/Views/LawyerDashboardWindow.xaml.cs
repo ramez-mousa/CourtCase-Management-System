@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -10,285 +10,126 @@ using System.Windows.Media.Animation;
 using CourtCaseSystem.Frontend.Helpers;
 using CourtCaseSystem.Frontend.Models;
 using CourtCaseSystem.Frontend.Services;
-
-namespace CourtCaseSystem.Frontend.Views
-{
-    public partial class LawyerDashboardWindow : Window
-    {
-        private readonly ApiClient _api = new();
-        private List<CaseFileDto> _allCases = new();
-        private CaseFileDto? _selectedCase;
-        private bool _isBusy;
-
-        public LawyerDashboardWindow()
-        {
-            InitializeComponent();
-            BindLawyerIdentity();
-            Loaded += async (_, _) => await LoadCasesAsync();
-        }
-
-        private void BindLawyerIdentity()
-        {
-            var user = CurrentSession.CurrentUser;
-            string code = string.IsNullOrWhiteSpace(user?.UserCode) ? "101-SY-LW" : user.UserCode.Trim();
-            string fullName = string.IsNullOrWhiteSpace(user?.FullName) ? code : user.FullName.Trim();
-
-            TxtLawyerFullName.Text = fullName;
-            TxtLawyerCode.Text = code;
-            TxtLawyerAvatar.Text = fullName.Length > 0 ? fullName[0].ToString() : "ã";
-        }
-
-        private void SetBusy(bool busy)
-        {
-            _isBusy = busy;
-            Cursor = busy ? Cursors.Wait : Cursors.Arrow;
-            IsEnabled = !busy;
-        }
-
-        private async Task LoadCasesAsync()
-        {
-            try
-            {
-                SetBusy(true);
-                int lawyerId = CurrentSession.CurrentUser?.UserId ?? 1;
-                _allCases = await _api.GetLawyerCasesAsync(lawyerId);
-                DgLawyerCases.ItemsSource = _allCases;
-                DgTrackingCases.ItemsSource = _allCases;
-
-                TxtStatTotal.Text = _allCases.Count.ToString();
-                TxtStatDraft.Text = _allCases.Count(c => c.Status == CaseStatus.Draft).ToString();
-                TxtStatActive.Text = _allCases.Count(c => c.Status == CaseStatus.SubmittedToCourt || c.Status == CaseStatus.UnderReview).ToString();
-                TxtStatClosed.Text = _allCases.Count(c => c.Status == CaseStatus.Closed).ToString();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("ÊÚĞÑ ÊÍãíá ŞÇÆãÉ ÇáŞÖÇíÇ ãä ÇáÎÇÏã:\n" + ex.Message, "ÎØÃ ÇÊÕÇá", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-            finally
-            {
-                SetBusy(false);
-            }
-        }
-
-        private void BtnNavManage_Click(object sender, RoutedEventArgs e)
-        {
-            if (ViewManageCases.Visibility == Visibility.Visible) return;
-
-            ViewManageCases.Visibility = Visibility.Visible;
-            ViewTrackingLog.Visibility = Visibility.Collapsed;
-
-            BtnNavManage.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#194D45"));
-            BtnNavManage.Foreground = Brushes.White;
-            BtnNavTracking.Background = Brushes.Transparent;
-            BtnNavTracking.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B7DFD3"));
-
-            TxtPageHeader.Text = "ÅÏÇÑÉ ÇáŞÖÇíÇ æÇáÏÚÇæì ÇáŞÖÇÆíÉ";
-            TxtPageSubHeader.Text = "ÓÌøá ÏÚæì ÌÏíÏÉ¡ ÇÍİÙåÇ ßãÓæÏÉ¡ Ãæ ÚÏøá ÈíÇäÇÊ ÇáŞÖÇíÇ ŞÈá ÇÚÊãÇÏåÇ ãä ÇáŞÇÖí ÇáÚÇã.";
-
-            if (Resources["ViewTransition"] is Storyboard sb) sb.Begin(this);
-        }
-
-        private void BtnNavTracking_Click(object sender, RoutedEventArgs e)
-        {
-            if (ViewTrackingLog.Visibility == Visibility.Visible) return;
-
-            ViewManageCases.Visibility = Visibility.Collapsed;
-            ViewTrackingLog.Visibility = Visibility.Visible;
-            DgTrackingCases.ItemsSource = _allCases;
-
-            BtnNavTracking.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#194D45"));
-            BtnNavTracking.Foreground = Brushes.White;
-            BtnNavManage.Background = Brushes.Transparent;
-            BtnNavManage.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B7DFD3"));
-
-            TxtPageHeader.Text = "ÓÌá ÇáãÊÇÈÚÉ ÇáŞÖÇÆí æÇáÃÍßÇã";
-            TxtPageSubHeader.Text = "ÊÇÈÚ ÍÇáÉ ŞÖÇíÇß áÏì ÇáŞÇÖí ÇáÚÇã æÇááÌÇä ÇáŞÖÇÆíÉ æÇØáÚ Úáì ãäØæŞ ÇáÃÍßÇã ÇáÕÇÏÑÉ.";
-
-            if (Resources["ViewTransition"] is Storyboard sb) sb.Begin(this);
-        }
-
-        private void TxtSearchTracking_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            string q = TxtSearchTracking.Text.Trim();
-            if (string.IsNullOrEmpty(q))
-            {
-                DgTrackingCases.ItemsSource = _allCases;
-                return;
-            }
-
-            DgTrackingCases.ItemsSource = _allCases
-                .Where(c => (c.CaseNumber?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false)
-                         || (c.Title?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false))
-                .ToList();
-        }
-
-        private async void DgTrackingCases_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (DgTrackingCases.SelectedItem is not CaseFileDto brief) return;
-
-            try
-            {
-                Cursor = Cursors.Wait;
-                var full = await _api.GetCaseDetailsAsync(brief.CaseId) ?? brief;
-                TxtTrackCaseHeader.Text = $"{full.CaseNumber} — {full.Title}";
-                TxtTrackStatus.Text = $"ÇáãÑÍáÉ ÇáÍÇáíÉ: {full.Status}";
-                TxtTrackDesc.Text = full.Description;
-                TxtTrackVerdict.Text = !string.IsNullOrWhiteSpace(full.VerdictText)
-                    ? full.VerdictText
-                    : "áã íÕÏÑ Íßã äåÇÆí İí åĞå ÇáŞÖíÉ ÈÚÏ (ŞíÏ ÇáÅÌÑÇÁÇÊ ÇáŞÖÇÆíÉ).";
-            }
-            finally
-            {
-                if (!_isBusy) Cursor = Cursors.Arrow;
-            }
-        }
-
-        private int GetSelectedCategoryId()
-        {
-            if (CmbCategory.SelectedItem is ComboBoxItem item && int.TryParse(item.Tag?.ToString(), out int val))
-                return val;
-            return 1;
-        }
-
-        private async void DgLawyerCases_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (DgLawyerCases.SelectedItem is not CaseFileDto brief) return;
-
-            try
-            {
-                Cursor = Cursors.Wait;
-                var full = await _api.GetCaseDetailsAsync(brief.CaseId) ?? brief;
-                _selectedCase = full;
-
-                TxtTitle.Text = full.Title;
-                TxtDescription.Text = full.Description;
-                CmbCategory.SelectedIndex = Math.Clamp(full.CategoryId - 1, 0, 3);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("ÊÚĞÑ ÌáÈ ÊİÇÕíá ÇáŞÖíÉ:\n" + ex.Message, "ÊäÈíå", MessageBoxButton.OK, MessageBoxImage.Warning);
-            }
-            finally
-            {
-                if (!_isBusy) Cursor = Cursors.Arrow;
-            }
-        }
-
-        private async void BtnCreate_Click(object sender, RoutedEventArgs e) => await SubmitNewCaseAsync(submitImmediately: true);
-        private async void BtnSaveDraft_Click(object sender, RoutedEventArgs e) => await SubmitNewCaseAsync(submitImmediately: false);
-
-        private async Task SubmitNewCaseAsync(bool submitImmediately)
-        {
-            if (_isBusy) return;
-
-            if (string.IsNullOrWhiteSpace(TxtTitle.Text) || string.IsNullOrWhiteSpace(TxtDescription.Text))
-            {
-                MessageBox.Show("íÑÌì ÅÏÎÇá ÚäæÇä ÇáŞÖíÉ æÊİÇÕíáåÇ ßÇãáÉ.", "ÈíÇäÇÊ äÇŞÕÉ", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            if (submitImmediately)
-            {
-                var confirm = MessageBox.Show(
-                    "åá ÃäÊ ãÊÃßÏ ãä ÅÑÓÇá ÇáÏÚæì ÑÓãíÇğ Åáì ÇáãÍßãÉ¿\náä ÊÊãßä ãä ÊÚÏíáåÇ ÈÚÏ ÇÚÊãÇÏåÇ ãä ÇáŞÇÖí ÇáÚÇã.",
-                    "ÊÃßíÏ ÅÑÓÇá ÇáÏÚæì",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Question);
-
-                if (confirm != MessageBoxResult.Yes) return;
-            }
-
-            try
-            {
-                SetBusy(true);
-                var created = await _api.CreateCaseAsync(new CreateCaseRequest
-                {
-                    LawyerId = CurrentSession.CurrentUser?.UserId ?? 1,
-                    CategoryId = GetSelectedCategoryId(),
-                    Title = TxtTitle.Text.Trim(),
-                    Description = TxtDescription.Text.Trim(),
-                    SubmitImmediately = submitImmediately
-                });
-
-                if (created != null)
-                {
-                    TxtTitle.Clear();
-                    TxtDescription.Clear();
-                    _selectedCase = null;
-                    await LoadCasesAsync();
-                    MessageBox.Show(
-                        submitImmediately ? "Êã ÅäÔÇÁ ÇáŞÖíÉ æÅÑÓÇáåÇ ááãÍßãÉ ÈäÌÇÍ." : "Êã ÍİÙ ÇáŞÖíÉ ßãÓæÏÉ ÈäÌÇÍ.",
-                        "äÌÇÍ ÇáÚãáíÉ",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
-                }
-                else
-                {
-                    MessageBox.Show("ÊÚĞÑ ÍİÙ ÇáŞÖíÉ İí ÇáÓíÑİÑ.", "ÎØÃ", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("ÍÏË ÎØÃ ÃËäÇÁ ÅÑÓÇá ÇáÈíÇäÇÊ:\n" + ex.Message, "ÎØÃ ÇÊÕÇá", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-            finally
-            {
-                SetBusy(false);
-            }
-        }
-
-        private async void BtnUpdate_Click(object sender, RoutedEventArgs e)
-        {
-            if (_isBusy) return;
-
-            if (_selectedCase == null)
-            {
-                MessageBox.Show("íÑÌì ÇÎÊíÇÑ ŞÖíÉ ãä ÇáÌÏæá ÃæáÇğ áÊÚÏíáåÇ.", "ÊäÈíå", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(TxtTitle.Text) || string.IsNullOrWhiteSpace(TxtDescription.Text))
-            {
-                MessageBox.Show("íÑÌì ÅÏÎÇá ÚäæÇä ÇáŞÖíÉ æÊİÇÕíáåÇ.", "ÈíÇäÇÊ äÇŞÕÉ", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            try
-            {
-                SetBusy(true);
-                bool ok = await _api.UpdateCaseAsync(_selectedCase.CaseId, new UpdateCaseRequest
-                {
-                    LawyerId = CurrentSession.CurrentUser?.UserId ?? 1,
-                    CategoryId = GetSelectedCategoryId(),
-                    Title = TxtTitle.Text.Trim(),
-                    Description = TxtDescription.Text.Trim(),
-                    SubmitForReview = true
-                });
-
-                if (!ok)
-                {
-                    MessageBox.Show("áÇ íãßä ÊÚÏíá ŞÖíÉ Êã ÇÚÊãÇÏåÇ Ãæ ÅÛáÇŞåÇ.", "ÛíÑ ãÓãæÍ", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
-
-                await LoadCasesAsync();
-                MessageBox.Show("Êã ÊÍÏíË ÈíÇäÇÊ ÇáŞÖíÉ æÅÑÓÇáåÇ ÈäÌÇÍ.", "äÌÇÍ ÇáÊÍÏíË", MessageBoxButton.OK, MessageBoxImage.Information);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("ÍÏË ÎØÃ ÃËäÇÁ ÊÍÏíË ÇáŞÖíÉ:\n" + ex.Message, "ÎØÃ ÇÊÕÇá", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-            finally
-            {
-                SetBusy(false);
-            }
-        }
-
-        private void BtnLogout_Click(object sender, RoutedEventArgs e)
-        {
-            CurrentSession.CurrentUser = null;
-            new LoginWindow().Show();
-            Close();
-        }
-    }
+namespace CourtCaseSystem.Frontend.Views {
+public partial class LawyerDashboardWindow : Window {
+private readonly ApiClient _api = new();
+private List<CaseFileDto> _allCases = new();
+private List<NotificationDto> _notifications = new();
+private CaseFileDto? _selectedCase;
+private bool _isBusy;
+public LawyerDashboardWindow() { InitializeComponent(); BindLawyerIdentity(); Loaded += async (_, _) => await LoadAllAsync(); }
+private void BindLawyerIdentity() {
+var user = CurrentSession.CurrentUser;
+string code = string.IsNullOrWhiteSpace(user?.UserCode) ? "101-SY-LW" : user.UserCode.Trim();
+string fullName = string.IsNullOrWhiteSpace(user?.FullName) ? code : user.FullName.Trim();
+TxtLawyerFullName.Text = fullName; TxtLawyerCode.Text = code; TxtLawyerAvatar.Text = fullName.Length > 0 ? fullName[0].ToString() : "Ãª";
+}
+private void SetBusy(bool busy) { _isBusy = busy; Cursor = busy ? Cursors.Wait : Cursors.Arrow; IsEnabled = !busy; }
+private async Task LoadAllAsync() { await LoadCasesAsync(); await LoadNotificationsAsync(); }
+private async Task LoadCasesAsync() {
+try {
+SetBusy(true);
+int lawyerId = CurrentSession.CurrentUser?.UserId ?? 1;
+_allCases = await _api.GetLawyerCasesAsync(lawyerId);
+DgLawyerCases.ItemsSource = _allCases; DgTrackingCases.ItemsSource = _allCases;
+TxtStatTotal.Text = _allCases.Count.ToString();
+TxtStatDraft.Text = _allCases.Count(c => c.Status == CaseStatus.Draft).ToString();
+TxtStatActive.Text = _allCases.Count(c => c.Status == CaseStatus.SubmittedToCourt || c.Status == CaseStatus.PendingDefense || c.Status == CaseStatus.UnderReview).ToString();
+TxtStatClosed.Text = _allCases.Count(c => c.Status == CaseStatus.Closed).ToString();
+} catch (Exception ex) { MessageBox.Show("Â¢Ù…Â¨Â© Â¢Â¥ÃªÃ¯Ã© Ã§Úºâ€ÃªØŒ ÚºÃ©Ã§Ã ÚºÃ¯Úº ÃªÃ« ÚºÃ©Â¦ÚºÂ§Ãª:\n" + ex.Message, "Â¦Ù„Ú‘ ÚºÂ¢Â­ÚºÃ©", MessageBoxButton.OK, MessageBoxImage.Error);
+} finally { SetBusy(false); }
+}
+private async Task LoadNotificationsAsync() {
+try {
+int userId = CurrentSession.CurrentUser?.UserId ?? 1;
+_notifications = await _api.GetNotificationsAsync(userId);
+DgNotifications.ItemsSource = _notifications;
+int unread = _notifications.Count(n => !n.IsRead);
+TxtUnreadCount.Text = unread.ToString();
+} catch { }
+}
+private void ResetNavStyles() {
+BtnNavManage.Background = Brushes.Transparent; BtnNavManage.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B7DFD3"));
+BtnNavDefenseNotif.Background = Brushes.Transparent; BtnNavDefenseNotif.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B7DFD3"));
+BtnNavTracking.Background = Brushes.Transparent; BtnNavTracking.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B7DFD3"));
+}
+private void BtnNavManage_Click(object sender, RoutedEventArgs e) {
+ViewManageCases.Visibility = Visibility.Visible; ViewDefenseAndNotifications.Visibility = Visibility.Collapsed; ViewTrackingLog.Visibility = Visibility.Collapsed;
+ResetNavStyles(); BtnNavManage.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#194D45")); BtnNavManage.Foreground = Brushes.White;
+TxtPageHeader.Text = "â€ŒÂ§ÚºÂ©ØŒ ÚºÃ©Ã§Ã ÚºÃ¯Úº ÙŠÚºÃ©Â§Ù…ÚºÙŠÃ® ÚºÃ©Ã§Ã Úºâ€Ã¯ØŒ"; TxtPageSubHeader.Text = "Â«Â¤â€˜Ã© Â§Ù…ÙŠÃ® Â¤Â§Ã¯Â§ØŒ? ÚºÂ¥Ù‡Ã¢Ù‰Úº Ã¨ÃªÂ«ÙŠÂ§ØŒ? Ú‘ÙŠ Ù…Â§â€˜Ã© Â Ã¯ÚºÃ«ÚºÂ¢ ÚºÃ©Ã§Ã ÚºÃ¯Úº Ù‡Ã¯ Â¥ÚºÃ©Â¢Ã¯ ÚºÃ©ÃªÂ«ÙŠÂ§ØŒ ÙŠÚºÃ©ÃªÂ©Â«Ã©ØŒ Ù‡Ã§Ù„.";
+if (Resources["ViewTransition"] is Storyboard sb) sb.Begin(this);
+}
+private async void BtnNavDefenseNotif_Click(object sender, RoutedEventArgs e) {
+ViewManageCases.Visibility = Visibility.Collapsed; ViewDefenseAndNotifications.Visibility = Visibility.Visible; ViewTrackingLog.Visibility = Visibility.Collapsed;
+ResetNavStyles(); BtnNavDefenseNotif.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#194D45")); BtnNavDefenseNotif.Foreground = Brushes.White;
+TxtPageHeader.Text = "ÚºÃ©Â¢ÙŠÃ¨Ã¯Ã© ÙŠÚºÃ©â€ŒÂ¬Ù…ÚºÂ©ÚºÂ¢ ÚºÃ©Ã§Ã Úºâ€Ã¯ØŒ"; TxtPageSubHeader.Text = "â€ŒÂ§ÚºÂ©ØŒ Ù„Ã©Â ÚºÂ¢ ÚºÃ©Â¢ÙŠÃ¨Ã¯Ã© ÙŠÚºÃ©ÚºÃ«Â¢Â§ÚºÂ  ÙŠÃªÂ¢ÚºÂ Ù…ØŒ ÚºÃ©â€ŒÂ¬Ù…ÚºÂ©ÚºÂ¢ ÚºÃ©Ù‡ÙŠÂ©Ã¯ØŒ Ã©Ã©Ã§Ã ÚºÃ¯Úº.";
+await LoadNotificationsAsync();
+if (Resources["ViewTransition"] is Storyboard sb) sb.Begin(this);
+}
+private void BtnNavTracking_Click(object sender, RoutedEventArgs e) {
+ViewManageCases.Visibility = Visibility.Collapsed; ViewDefenseAndNotifications.Visibility = Visibility.Collapsed; ViewTrackingLog.Visibility = Visibility.Visible;
+ResetNavStyles(); BtnNavTracking.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#194D45")); BtnNavTracking.Foreground = Brushes.White;
+TxtPageHeader.Text = "Â«Â¤Ã© ÚºÃ©ÃªÂ¢ÚºÂ Ù…ØŒ ÙŠÚºÃ©Â¤Ã©Â«ÚºÂ¢ ÙŠÚºÃ©Ú‘Â¥Ã¨ÚºÃª"; TxtPageSubHeader.Text = "Â¢ÚºÂ Ù… ÃªÂ©ÚºÂ¥Ã© ÚºÃ©Ã§Ã Ã¯ØŒ ÙŠÙ…Â§ÚºÂ§ ÚºÃ©Â¤Ã©Â«ÚºÂ¢ ÙŠÃªÃ«Ù„ÙŠÃ§ ÚºÃ©Â¥Ã¨Ãª ÚºÃ©Â­ÚºÂ§Â© Ù…Ã« ÚºÃ©Ã©Â¤Ã«ØŒ.";
+if (Resources["ViewTransition"] is Storyboard sb) sb.Begin(this);
+}
+private void TxtSearchTracking_TextChanged(object sender, TextChangedEventArgs e) {
+string q = TxtSearchTracking.Text.Trim();
+DgTrackingCases.ItemsSource = string.IsNullOrEmpty(q) ? _allCases : _allCases.Where(c => (c.CaseNumber?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) || (c.Title?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
+}
+private async void DgTrackingCases_SelectionChanged(object sender, SelectionChangedEventArgs e) {
+if (DgTrackingCases.SelectedItem is not CaseFileDto brief) return;
+var full = await _api.GetCaseDetailsAsync(brief.CaseId) ?? brief;
+TxtTrackCaseHeader.Text = $"{full.CaseNumber} - {full.Title}";
+TxtTrackStatus.Text = $"ÚºÃ©ÃªÂ©Â¥Ã©ØŒ ÚºÃ©Â¥ÚºÃ©Ã¯ØŒ: {full.Status}";
+TxtTrackSessionsCount.Text = $"Ù…Â§Â§ ÚºÃ©Â¤Ã©Â«ÚºÂ¢ ÚºÃ©ÃªÃ«Ù…Ã§Â§ØŒ: {full.CurrentSessionCount}";
+TxtTrackVerdict.Text = !string.IsNullOrWhiteSpace(full.VerdictText) ? full.VerdictText : "Ã©Ãª Ã¯Â­Â§Â© Â¥Ã¨Ãª Ã«Ù‰Úºâ€Ã¯ Ù‡Ã¯ Ù‰Â¨Ù‰ ÚºÃ©Ã§Ã Ã¯ØŒ Â Ù…Â§.";
+DgCaseSessions.ItemsSource = await _api.GetCaseSessionsAsync(brief.CaseId);
+}
+private int GetSelectedCategoryId() => CmbCategory.SelectedItem is ComboBoxItem item && int.TryParse(item.Tag?.ToString(), out int val) ? val : 1;
+private int GetSelectedLawyerType() => CmbLawyerType.SelectedItem is ComboBoxItem item && int.TryParse(item.Tag?.ToString(), out int val) ? val : 1;
+private async void DgLawyerCases_SelectionChanged(object sender, SelectionChangedEventArgs e) {
+if (DgLawyerCases.SelectedItem is not CaseFileDto brief) return;
+var full = await _api.GetCaseDetailsAsync(brief.CaseId) ?? brief;
+_selectedCase = full; TxtTitle.Text = full.Title; TxtDescription.Text = full.Description; CmbCategory.SelectedIndex = Math.Clamp(full.CategoryId - 1, 0, 3);
+bool editable = full.CanEditByPlaintiff;
+BtnUpdateCase.IsEnabled = editable;
+TxtEditLockNotice.Text = editable ? "ÚºÃ©Ã§Ã Ã¯ØŒ Ã§ÚºÂ Ã©ØŒ Ã©Ã©Â¢Ù…Â§Ã¯Ã© Â¥ÚºÃ©Ã¯ÚºÙŒ (ÃªÂ«ÙŠÂ§ØŒ Ú‘ÙŠ ÃªÂ©Â«Ã©ØŒ)." : $"ÚºÃ©Â¢Ù…Â§Ã¯Ã© ÃªÃ§Ù‡Ã© Ã©Ú‘Ã« Â¥ÚºÃ©ØŒ ÚºÃ©Ã§Ã Ã¯ØŒ ({full.Status}) Â¢Â¤ÚºÙŠÚ¾Â¢ ÃªÂ©Â¥Ã©ØŒ ÚºÃ©â€ŒÂ©Â«ÚºÃ©.";
+}
+private async void BtnCreate_Click(object sender, RoutedEventArgs e) => await SubmitNewCaseAsync(true);
+private async void BtnSaveDraft_Click(object sender, RoutedEventArgs e) => await SubmitNewCaseAsync(false);
+private async Task SubmitNewCaseAsync(bool submitImmediately) {
+if (_isBusy) return;
+if (string.IsNullOrWhiteSpace(TxtTitle.Text) || string.IsNullOrWhiteSpace(TxtDescription.Text)) { MessageBox.Show("Ã¯Â©Â¤Ã® â€ŒÂ§Â¦ÚºÃ© Ù…Ã«ÙŠÚºÃ« ÚºÃ©Ã§Ã Ã¯ØŒ ÙŠÂ¢Ù‡ÚºÂ­Ã¯Ã©Ù‰Úº Ã¨ÚºÃªÃ©ØŒ.", "Â Ã¯ÚºÃ«ÚºÂ¢ Ã«ÚºÃ§Â­ØŒ", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+if (submitImmediately) { var confirm = MessageBox.Show("Ù‰Ã© Ú‘Ã«Â¢ ÃªÂ¢Ú‘Ã¨Â§ ÃªÃ« â€ŒÂ©Â«ÚºÃ© ÚºÃ©Â§Ù…ÙŠÃ® Â©Â«ÃªÃ¯ÚºÙŒ â€ŒÃ©Ã® ÚºÃ©ÃªÂ¥Ã¨ÃªØŒ?", "Â¢Ú‘Ã¨Ã¯Â§ â€ŒÂ©Â«ÚºÃ© ÚºÃ©Â§Ù…ÙŠÃ®", MessageBoxButton.YesNo, MessageBoxImage.Question); if (confirm != MessageBoxResult.Yes) return; }
+try { SetBusy(true); var created = await _api.CreateCaseAsync(new CreateCaseRequest { LawyerId = CurrentSession.CurrentUser?.UserId ?? 1, CategoryId = GetSelectedCategoryId(), Title = TxtTitle.Text.Trim(), Description = TxtDescription.Text.Trim(), SubmitImmediately = submitImmediately }); if (created != null) { TxtTitle.Clear(); TxtDescription.Clear(); _selectedCase = null; await LoadCasesAsync(); MessageBox.Show(submitImmediately ? "Â¢Ãª â€ŒÃ«Â¬ÚºÚ© ÚºÃ©Ã§Ã Ã¯ØŒ ÙŠâ€ŒÂ©Â«ÚºÃ©Ù‰Úº Ã©Ã©ÃªÂ¥Ã¨ÃªØŒ Â Ã«Â¤ÚºÂ¥." : "Â¢Ãª Â¥Ù‡Ã¢ ÚºÃ©Ã§Ã Ã¯ØŒ Ã¨ÃªÂ«ÙŠÂ§ØŒ Â Ã«Â¤ÚºÂ¥.", "Ã«Â¤ÚºÂ¥", MessageBoxButton.OK, MessageBoxImage.Information); } else MessageBox.Show("Â¢Ù…Â¨Â© Â¥Ù‡Ã¢ ÚºÃ©Ã§Ã Ã¯ØŒ Ù‡Ã¯ ÚºÃ©Â«Ã¯Â©Ù‡Â©.", "Â¦Ù„Ú‘", MessageBoxButton.OK, MessageBoxImage.Error); } catch (Exception ex) { MessageBox.Show("Â¥Â§Â£ Â¦Ù„Ú‘ Ú‘Â£Ã«ÚºÚ© â€ŒÂ©Â«ÚºÃ© ÚºÃ©Â Ã¯ÚºÃ«ÚºÂ¢:\n" + ex.Message, "Â¦Ù„Ú‘ ÚºÂ¢Â­ÚºÃ©", MessageBoxButton.OK, MessageBoxImage.Error); } finally { SetBusy(false); }
+}
+private async void BtnUpdate_Click(object sender, RoutedEventArgs e) {
+if (_isBusy) return;
+if (_selectedCase == null) { MessageBox.Show("Ã¯Â©Â¤Ã® ÚºÂ¦Â¢Ã¯ÚºÂ© Ã§Ã Ã¯ØŒ ÃªÃ« ÚºÃ©Â¤Â§ÙŠÃ© Ú‘ÙŠÃ©ÚºÙŒ.", "Â¢Ã«Â Ã¯Ù‰", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+if (!_selectedCase.CanEditByPlaintiff) { MessageBox.Show("Ã¯ÙÂ«ÃªÂ¥ Ã©Ã©ÃªÂ¥ÚºÃªÃ¯ ÚºÃ©ÃªÂ§Ù…Ã¯ Â ÚºÃ©Â¢Ù…Â§Ã¯Ã© Ù‡Ã¯ Â¥ÚºÃ©Â¢Ã¯ ÚºÃ©ÃªÂ«ÙŠÂ§ØŒ ÙŠÚºÃ©ÃªÂ©Â«Ã©ØŒ Ù‡Ã§Ù„.", "Ù†Ã¯Â© ÃªÂ«ÃªÙŠÂ¥", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+if (string.IsNullOrWhiteSpace(TxtTitle.Text) || string.IsNullOrWhiteSpace(TxtDescription.Text)) { MessageBox.Show("Ã¯Â©Â¤Ã® â€ŒÂ§Â¦ÚºÃ© Ù…Ã«ÙŠÚºÃ« ÚºÃ©Ã§Ã Ã¯ØŒ ÙŠÂ¢Ù‡ÚºÂ­Ã¯Ã©Ù‰Úº.", "Â Ã¯ÚºÃ«ÚºÂ¢ Ã«ÚºÃ§Â­ØŒ", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+try { SetBusy(true); bool ok = await _api.UpdateCaseAsync(_selectedCase.CaseId, new UpdateCaseRequest { LawyerId = CurrentSession.CurrentUser?.UserId ?? 1, CategoryId = GetSelectedCategoryId(), Title = TxtTitle.Text.Trim(), Description = TxtDescription.Text.Trim(), SubmitForReview = true }); if (!ok) { MessageBox.Show("Â¢Ù…Â¨Â© Â¢Ù…Â§Ã¯Ã© ÚºÃ©Ã§Ã Ã¯ØŒ Ú‘ÙŠ Ú‘Ã«Ù‰Úº Ú‘Â­Â Â¥Â¢ Ù†Ã¯Â© Ã§ÚºÂ Ã©ØŒ Ã©Ã©Â¢Ù…Â§Ã¯Ã©.", "Ù†Ã¯Â© ÃªÂ«ÃªÙŠÂ¥", MessageBoxButton.OK, MessageBoxImage.Warning); return; } await LoadCasesAsync(); MessageBox.Show("Â¢Ãª Â¢Â¥Â§Ã¯Â£ Â Ã¯ÚºÃ«ÚºÂ¢ ÚºÃ©Ã§Ã Ã¯ØŒ Â Ã«Â¤ÚºÂ¥.", "Ã«Â¤ÚºÂ¥ ÚºÃ©Â¢Â¥Â§Ã¯Â£", MessageBoxButton.OK, MessageBoxImage.Information); } catch (Exception ex) { MessageBox.Show("Â¥Â§Â£ Â¦Ù„Ú‘ Ú‘Â£Ã«ÚºÚ© Â¢Â¥Â§Ã¯Â£ ÚºÃ©Ã§Ã Ã¯ØŒ:\n" + ex.Message, "Â¦Ù„Ú‘ ÚºÂ¢Â­ÚºÃ©", MessageBoxButton.OK, MessageBoxImage.Error); } finally { SetBusy(false); }
+}
+private async void BtnRefreshNotifications_Click(object sender, RoutedEventArgs e) => await LoadNotificationsAsync();
+private async void BtnMarkRead_Click(object sender, RoutedEventArgs e) {
+if (DgNotifications.SelectedItem is not NotificationDto n) { MessageBox.Show("ÚºÂ¦Â¢Â© â€ŒÂ¬Ù…ÚºÂ©ÚºÙŒ Ú‘ÙŠÃ©ÚºÙŒ.", "Â¢Ã«Â Ã¯Ù‰", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+if (await _api.MarkNotificationAsReadAsync(n.Id)) await LoadNotificationsAsync();
+}
+private async void BtnSendDefenseRequest_Click(object sender, RoutedEventArgs e) {
+if (!int.TryParse(TxtDefenseCaseId.Text.Trim(), out int caseId) || caseId <= 0) { MessageBox.Show("Ú‘Â§Â¦Ã© Â©Ã§Ãª ÚºÃ©Ã§Ã Ã¯ØŒ (CaseId) Â Â¬Ã¨Ã© Â­Â¥Ã¯Â¥.", "Â¢Ã«Â Ã¯Ù‰", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+int lawyerId = CurrentSession.CurrentUser?.UserId ?? 1;
+bool ok = await _api.CreateDefenseRequestAsync(caseId, new CreateDefenseRequestDto { LawyerId = lawyerId, LawyerType = GetSelectedLawyerType(), ClientNotes = TxtClientNotes.Text.Trim() });
+MessageBox.Show(ok ? "Â¢Ãª â€ŒÂ©Â«ÚºÃ© Ù„Ã©Â  ÚºÃ©Â¢ÙŠÃ¨Ã¯Ã© Â Ã«Â¤ÚºÂ¥." : "Â¢Ù…Â¨Â© â€ŒÂ©Â«ÚºÃ© Ù„Ã©Â  ÚºÃ©Â¢ÙŠÃ¨Ã¯Ã©.", ok ? "Ã«Â¤ÚºÂ¥" : "Â¦Ù„Ú‘", MessageBoxButton.OK, ok ? MessageBoxImage.Information : MessageBoxImage.Error);
+}
+private async void BtnAcceptDefense_Click(object sender, RoutedEventArgs e) => await RespondDefenseAsync(true);
+private async void BtnRejectDefense_Click(object sender, RoutedEventArgs e) => await RespondDefenseAsync(false);
+private async Task RespondDefenseAsync(bool accept) {
+if (!int.TryParse(TxtRequestId.Text.Trim(), out int reqId) || reqId <= 0) { MessageBox.Show("Ú‘Â§Â¦Ã© Â©Ã§Ãª ÚºÃ©Ù„Ã©Â  (RequestId) Â Â¬Ã¨Ã© Â­Â¥Ã¯Â¥.", "Â¢Ã«Â Ã¯Ù‰", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+int lawyerId = CurrentSession.CurrentUser?.UserId ?? 1;
+bool ok = await _api.RespondToDefenseRequestAsync(reqId, new RespondDefenseRequestDto { LawyerId = lawyerId, IsAccepted = accept, ResponseNote = TxtResponseNote.Text.Trim() });
+MessageBox.Show(ok ? (accept ? "Â¢Ãª Ã§Â ÙŠÃ© ÚºÃ©Ù„Ã©Â  ÙŠâ€ŒÂ¬Ù…ÚºÂ© ÚºÃ©Ã§ÚºÃ Ã¯." : "Â¢Ãª Â©Ù‡Ã  ÚºÃ©Ù„Ã©Â  ÙŠâ€ŒÂ¬Ù…ÚºÂ© ÚºÃ©Ã§ÚºÃ Ã¯.") : "Â¢Ù…Â¨Â© Â¢Â«Â¤Ã¯Ã© ÚºÃ©Â©Â§.", ok ? "Ã«Â¤ÚºÂ¥" : "Â¦Ù„Ú‘", MessageBoxButton.OK, ok ? MessageBoxImage.Information : MessageBoxImage.Error);
+await LoadNotificationsAsync();
+}
+private void BtnLogout_Click(object sender, RoutedEventArgs e) { CurrentSession.CurrentUser = null; new LoginWindow().Show(); Close(); }
+}
 }

@@ -1,182 +1,32 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
-
-namespace CourtCaseSystem.Frontend.Models
-{
-    public enum UserRole
-    {
-        Lawyer = 1,
-        GeneralJudge = 2,
-        CommitteeJudge = 3
-    }
-
-    public enum CaseCategory
-    {
-        Felonies = 1,
-        Misdemeanors = 2,
-        CivilCommercial = 3,
-        Administrative = 4
-    }
-
-    public enum CaseStatus
-    {
-        Draft = 1,
-        SubmittedToCourt = 2,
-        UnderReview = 3,
-        Closed = 4
-    }
-
-    public class LoginRequest
-    {
-        public string UserCode { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
-    }
-
-    public class UserSessionDto
-    {
-        public int UserId { get; set; }
-        public string UserCode { get; set; } = string.Empty;
-        public string FullName { get; set; } = string.Empty;
-        public UserRole Role { get; set; }
-    }
-
-    public class CategoryDto
-    {
-        public int CategoryId { get; set; }
-        public string Name { get; set; } = string.Empty;
-    }
-
-    public class CommitteeMemberInfoDto
-    {
-        public int JudgeId { get; set; }
-        public string FullName { get; set; } = string.Empty;
-        public string? Notes { get; set; }
-    }
-
-    public class CaseFileDto
-    {
-        public int CaseId { get; set; }
-        public string CaseNumber { get; set; } = string.Empty;
-        public int LawyerId { get; set; }
-        public string LawyerName { get; set; } = string.Empty;
-        public int CategoryId { get; set; }
-        public string CategoryName { get; set; } = string.Empty;
-
-        [JsonIgnore]
-        public CaseCategory Category
-        {
-            get => Enum.IsDefined(typeof(CaseCategory), CategoryId) ? (CaseCategory)CategoryId : CaseCategory.Felonies;
-            set => CategoryId = (int)value;
-        }
-
-        [JsonIgnore]
-        public string DisplayCategory => !string.IsNullOrWhiteSpace(CategoryName) ? CategoryName : Category.ToString();
-
-        public string Title { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public CaseStatus Status { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public DateTime? ApprovedAt { get; set; }
-        public DateTime? DecidedAt { get; set; }
-        public string? VerdictText { get; set; }
-        public string? ExportedFilePath { get; set; }
-        public List<CommitteeMemberInfoDto>? CommitteeMembers { get; set; }
-
-        [JsonIgnore]
-        public string? FinalDecision
-        {
-            get => VerdictText;
-            set => VerdictText = value;
-        }
-
-        [JsonIgnore]
-        public DateTime? ClosedAt
-        {
-            get => DecidedAt;
-            set => DecidedAt = value;
-        }
-    }
-
-    public class CreateCaseRequest
-    {
-        public int LawyerId { get; set; }
-        public int CategoryId { get; set; }
-        public string Title { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public bool SubmitImmediately { get; set; } = true;
-
-        [JsonIgnore]
-        public CaseCategory Category
-        {
-            get => (CaseCategory)CategoryId;
-            set => CategoryId = (int)value;
-        }
-
-        [JsonIgnore]
-        public bool IsDraft
-        {
-            get => !SubmitImmediately;
-            set => SubmitImmediately = !value;
-        }
-    }
-
-    public class UpdateCaseRequest
-    {
-        public int LawyerId { get; set; }
-        public int CategoryId { get; set; }
-        public string Title { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public bool SubmitForReview { get; set; } = true;
-
-        [JsonIgnore]
-        public CaseCategory Category
-        {
-            get => (CaseCategory)CategoryId;
-            set => CategoryId = (int)value;
-        }
-
-        [JsonIgnore]
-        public bool SubmitNow
-        {
-            get => SubmitForReview;
-            set => SubmitForReview = value;
-        }
-    }
-
-    public class JudgeDto
-    {
-        public int JudgeId { get; set; }
-        public string JudgeCode { get; set; } = string.Empty;
-        public string FullName { get; set; } = string.Empty;
-        public bool IsGeneralJudge { get; set; }
-
-        [JsonIgnore]
-        public bool IsSelected { get; set; }
-    }
-
-    public class ApproveAndAssignCommitteeRequest
-    {
-        public int GeneralJudgeId { get; set; }
-        public List<int> JudgeIds { get; set; } = new();
-    }
-
-    public class SaveJudgeNotesRequest
-    {
-        public int JudgeId { get; set; }
-        public string Notes { get; set; } = string.Empty;
-    }
-
-    public class SubmitFinalDecisionRequest
-    {
-        public int JudgeId { get; set; }
-        public string VerdictText { get; set; } = string.Empty;
-
-        [JsonIgnore]
-        public string FinalDecision
-        {
-            get => VerdictText;
-            set => VerdictText = value;
-        }
-    }
+namespace CourtCaseSystem.Frontend.Models {
+public enum UserRole { Lawyer = 1, GeneralJudge = 2, CommitteeJudge = 3 }
+public enum CaseCategory { Felonies = 1, Misdemeanors = 2, CivilCommercial = 3, Administrative = 4 }
+public enum CaseStatus { Draft = 1, SubmittedToCourt = 2, PendingDefense = 3, UnderReview = 4, Closed = 5 }
+public enum LawyerType { CourtLawyer = 1, PrivateLawyer = 2 }
+public enum DefenseRequestType { ClientRetention = 1, JudgeAppointment = 2 }
+public enum DefenseRequestStatus { Pending = 1, Accepted = 2, Rejected = 3 }
+public enum RepresentationSource { ClientRetention = 1, JudgeAppointment = 2 }
+public class LoginRequest { public string UserCode { get; set; } = string.Empty; public string Password { get; set; } = string.Empty; }
+public class UserSessionDto { public int UserId { get; set; } public string UserCode { get; set; } = string.Empty; public string FullName { get; set; } = string.Empty; public UserRole Role { get; set; } public int? SpecialtyCategoryId { get; set; } public int? LawyerType { get; set; } public bool? IsAvailable { get; set; } }
+public class CategoryDto { public int CategoryId { get; set; } public string Name { get; set; } = string.Empty; }
+public class CommitteeMemberInfoDto { public int JudgeId { get; set; } public string FullName { get; set; } = string.Empty; public string? Notes { get; set; } }
+public class CaseFileDto { public int CaseId { get; set; } public string CaseNumber { get; set; } = string.Empty; public int LawyerId { get; set; } public string LawyerName { get; set; } = string.Empty; public int? PlaintiffLawyerId { get; set; } public int? DefendantLawyerId { get; set; } public string? DefendantLawyerName { get; set; } public int? RepresentationSource { get; set; } public int CurrentSessionCount { get; set; } public int CategoryId { get; set; } public string CategoryName { get; set; } = string.Empty; [JsonIgnore] public CaseCategory Category { get => Enum.IsDefined(typeof(CaseCategory), CategoryId) ? (CaseCategory)CategoryId : CaseCategory.Felonies; set => CategoryId = (int)value; } [JsonIgnore] public string DisplayCategory => !string.IsNullOrWhiteSpace(CategoryName) ? CategoryName : Category.ToString(); [JsonIgnore] public bool CanEditByPlaintiff => Status == CaseStatus.Draft || Status == CaseStatus.SubmittedToCourt; public string Title { get; set; } = string.Empty; public string Description { get; set; } = string.Empty; public CaseStatus Status { get; set; } public DateTime CreatedAt { get; set; } public DateTime? ApprovedAt { get; set; } public DateTime? DecidedAt { get; set; } public string? VerdictText { get; set; } public string? ExportedFilePath { get; set; } public List<CommitteeMemberInfoDto>? CommitteeMembers { get; set; } [JsonIgnore] public string? FinalDecision { get => VerdictText; set => VerdictText = value; } [JsonIgnore] public DateTime? ClosedAt { get => DecidedAt; set => DecidedAt = value; } }
+public class CreateCaseRequest { public int LawyerId { get; set; } public int CategoryId { get; set; } public string Title { get; set; } = string.Empty; public string Description { get; set; } = string.Empty; public bool SubmitImmediately { get; set; } = true; [JsonIgnore] public CaseCategory Category { get => (CaseCategory)CategoryId; set => CategoryId = (int)value; } [JsonIgnore] public bool IsDraft { get => !SubmitImmediately; set => SubmitImmediately = !value; } }
+public class UpdateCaseRequest { public int LawyerId { get; set; } public int CategoryId { get; set; } public string Title { get; set; } = string.Empty; public string Description { get; set; } = string.Empty; public bool SubmitForReview { get; set; } = true; [JsonIgnore] public CaseCategory Category { get => (CaseCategory)CategoryId; set => CategoryId = (int)value; } [JsonIgnore] public bool SubmitNow { get => SubmitForReview; set => SubmitForReview = value; } }
+public class JudgeDto { public int JudgeId { get; set; } public string JudgeCode { get; set; } = string.Empty; public string FullName { get; set; } = string.Empty; public bool IsGeneralJudge { get; set; } public int? SpecialtyCategoryId { get; set; } public string? SpecialtyName { get; set; } public int ActiveCasesCount { get; set; } public string? WorkloadStatus { get; set; } [JsonIgnore] public bool IsSelected { get; set; } }
+public class AvailableLawyerDto { public int LawyerId { get; set; } public string LawyerCode { get; set; } = string.Empty; public string FullName { get; set; } = string.Empty; public int LawyerType { get; set; } public bool IsAvailable { get; set; } }
+public class CreateDefenseRequestDto { public int LawyerId { get; set; } public int LawyerType { get; set; } public string? ClientNotes { get; set; } }
+public class AppointLawyerRequestDto { public int JudgeId { get; set; } public int LawyerId { get; set; } }
+public class RespondDefenseRequestDto { public int LawyerId { get; set; } public bool IsAccepted { get; set; } public string? ResponseNote { get; set; } }
+public class DefenseRequestDto { public int Id { get; set; } public int CaseId { get; set; } public string? CaseNumber { get; set; } public int LawyerId { get; set; } public string? LawyerName { get; set; } public int RequestType { get; set; } public int Status { get; set; } public string? ClientNotes { get; set; } public string? ResponseNote { get; set; } public DateTime CreatedAt { get; set; } public DateTime? RespondedAt { get; set; } }
+public class CaseSessionDto { public int Id { get; set; } public int CaseId { get; set; } public int SessionNumber { get; set; } public DateTime ScheduledAt { get; set; } public string? Notes { get; set; } public bool IsVerdictSession { get; set; } public bool IsCompleted { get; set; } }
+public class ScheduleNextSessionRequest { public int JudgeId { get; set; } public string? CurrentSessionNotes { get; set; } public DateTime NextSessionDate { get; set; } public bool IsVerdictSession { get; set; } }
+public class NextSessionResponseDto { public int CaseId { get; set; } public int SessionNumber { get; set; } public DateTime ScheduledAt { get; set; } public bool IsVerdictSession { get; set; } public string? Message { get; set; } }
+public class NotificationDto { public int Id { get; set; } public int RecipientUserId { get; set; } public int? CaseId { get; set; } public string Title { get; set; } = string.Empty; public string Message { get; set; } = string.Empty; public string? Type { get; set; } public bool IsRead { get; set; } public DateTime CreatedAt { get; set; } }
+public class ApproveAndAssignCommitteeRequest { public int GeneralJudgeId { get; set; } public List<int> JudgeIds { get; set; } = new(); }
+public class SaveJudgeNotesRequest { public int JudgeId { get; set; } public string Notes { get; set; } = string.Empty; }
+public class SubmitFinalDecisionRequest { public int JudgeId { get; set; } public string VerdictText { get; set; } = string.Empty; [JsonIgnore] public string FinalDecision { get => VerdictText; set => VerdictText = value; } }
 }
