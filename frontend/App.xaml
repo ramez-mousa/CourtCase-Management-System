@@ -19,6 +19,8 @@
 
         <!-- Global Crisp Text Rendering -->
         <Style TargetType="Window">
+            <Setter Property="Language" Value="ar-SA"/>
+            <Setter Property="FontFamily" Value="Tahoma"/>
             <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
             <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
             <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled"/>
@@ -283,6 +285,14 @@
                     </Style>
                 </Setter.Value>
             </Setter>
+        </Style>
+            <Style TargetType="{x:Type TextBlock}">
+            <Setter Property="NumberSubstitution.Substitution"
+                    Value="European"/>
+        </Style>
+        <Style TargetType="{x:Type AccessText}">
+            <Setter Property="NumberSubstitution.Substitution"
+                    Value="European"/>
         </Style>
     </Application.Resources>
 </Application>

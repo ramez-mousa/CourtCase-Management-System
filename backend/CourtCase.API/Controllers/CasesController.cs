@@ -9,10 +9,12 @@ namespace CourtCase.API.Controllers;
 public class CasesController : ControllerBase
 {
     private readonly CaseService _caseService;
+    private readonly CommitteeService _committeeService;
 
-    public CasesController(CaseService caseService)
+    public CasesController(CaseService caseService, CommitteeService committeeService)
     {
         _caseService = caseService;
+        _committeeService = committeeService;
     }
 
     [HttpGet]
@@ -56,6 +58,25 @@ public class CasesController : ControllerBase
         if (!success || data is null)
         {
             return BadRequest(new { message = errorMessage ?? "تعذر تعديل القضية." });
+        }
+
+        return Ok(data);
+    }
+
+    [HttpGet("{caseId:int}/sessions")]
+    public async Task<ActionResult<List<CaseSessionDto>>> GetCaseSessions(int caseId)
+    {
+        var sessions = await _committeeService.GetCaseSessionsAsync(caseId);
+        return Ok(sessions);
+    }
+
+    [HttpPost("{caseId:int}/defense-request")]
+    public async Task<ActionResult<DefenseRequestDto>> CreateDefenseRequest(int caseId, [FromBody] CreateDefenseRequestDto dto)
+    {
+        var (success, errorMessage, data) = await _committeeService.CreateDefenseRequestAsync(caseId, dto);
+        if (!success || data is null)
+        {
+            return BadRequest(new { message = errorMessage ?? "تعذر تقديم طلب التوكيل." });
         }
 
         return Ok(data);

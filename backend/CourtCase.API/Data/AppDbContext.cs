@@ -15,6 +15,9 @@ public class AppDbContext : DbContext
     public DbSet<Judge> Judges => Set<Judge>();
     public DbSet<CaseFile> Cases => Set<CaseFile>();
     public DbSet<CaseCommittee> CaseCommittees => Set<CaseCommittee>();
+    public DbSet<DefenseRequest> DefenseRequests => Set<DefenseRequest>();
+    public DbSet<CaseSession> CaseSessions => Set<CaseSession>();
+    public DbSet<NotificationItem> Notifications => Set<NotificationItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -37,6 +40,7 @@ public class AppDbContext : DbContext
             entity.Property(e => e.FullName).IsRequired().HasMaxLength(150);
             entity.Property(e => e.CountryCode).IsRequired().HasMaxLength(10);
             entity.Property(e => e.PasswordHash).IsRequired();
+            entity.Property(e => e.IsAvailable).HasDefaultValue(true);
         });
 
         modelBuilder.Entity<Judge>(entity =>
@@ -47,6 +51,12 @@ public class AppDbContext : DbContext
             entity.HasIndex(e => e.JudgeCode).IsUnique();
             entity.Property(e => e.FullName).IsRequired().HasMaxLength(150);
             entity.Property(e => e.PasswordHash).IsRequired();
+            entity.Property(e => e.IsAvailable).HasDefaultValue(true);
+
+            entity.HasOne(e => e.SpecialtyCategory)
+                  .WithMany()
+                  .HasForeignKey(e => e.SpecialtyCategoryId)
+                  .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<CaseFile>(entity =>
@@ -57,6 +67,7 @@ public class AppDbContext : DbContext
             entity.HasIndex(e => e.CaseNumber).IsUnique();
             entity.Property(e => e.Title).IsRequired().HasMaxLength(200);
             entity.Property(e => e.Description).IsRequired();
+            entity.Property(e => e.CurrentSessionCount).HasDefaultValue(0);
 
             entity.HasOne(e => e.Category)
                   .WithMany(c => c.Cases)
@@ -66,6 +77,11 @@ public class AppDbContext : DbContext
             entity.HasOne(e => e.Lawyer)
                   .WithMany(l => l.Cases)
                   .HasForeignKey(e => e.LawyerId)
+                  .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.DefendantLawyer)
+                  .WithMany()
+                  .HasForeignKey(e => e.DefendantLawyerId)
                   .OnDelete(DeleteBehavior.Restrict);
         });
 
@@ -83,6 +99,41 @@ public class AppDbContext : DbContext
                   .WithMany(j => j.CommitteeAssignments)
                   .HasForeignKey(e => e.JudgeId)
                   .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<DefenseRequest>(entity =>
+        {
+            entity.ToTable("DefenseRequests");
+            entity.HasKey(e => e.Id);
+
+            entity.HasOne(e => e.Case)
+                  .WithMany(c => c.DefenseRequests)
+                  .HasForeignKey(e => e.CaseId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Lawyer)
+                  .WithMany()
+                  .HasForeignKey(e => e.LawyerId)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<CaseSession>(entity =>
+        {
+            entity.ToTable("CaseSessions");
+            entity.HasKey(e => e.Id);
+
+            entity.HasOne(e => e.Case)
+                  .WithMany(c => c.Sessions)
+                  .HasForeignKey(e => e.CaseId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<NotificationItem>(entity =>
+        {
+            entity.ToTable("Notifications");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Title).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.Message).IsRequired().HasMaxLength(1000);
         });
     }
 }

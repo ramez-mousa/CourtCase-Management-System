@@ -1,107 +1,350 @@
-﻿<Window x:Class="CourtCaseSystem.Frontend.Views.GeneralJudgeWindow"
+﻿
+<Window x:Class="CourtCaseSystem.Frontend.Views.GeneralJudgeWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title=" يں ، ںéçںàï ںéمںê - ںم¢êں§ ںéçàںïں ي¢¬èïé ںéé¤ںë"
-        Height="760" Width="1260"
+        Title="لوحة القاضي العام - إدارة القضايا وتشكيل اللجان"
+        Height="760"
+        Width="1260"
+        MinHeight="650"
+        MinWidth="1050"
         WindowStartupLocation="CenterScreen"
         FlowDirection="RightToLeft"
+        Language="ar-SA"
+        NumberSubstitution.Substitution="European"
+        FontFamily="Tahoma"
+        FontSize="13"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType"
         Background="{StaticResource AppBackgroundBrush}">
+
     <Grid x:Name="RootGrid">
+
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="265"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
         <Border Padding="20">
+
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                     <GradientStop Color="#032625" Offset="0"/>
                     <GradientStop Color="#064E3B" Offset="1"/>
                 </LinearGradientBrush>
             </Border.Background>
+
             <DockPanel>
+
                 <StackPanel DockPanel.Dock="Top">
-                    <TextBlock Text=" يں ، ںéçںàï ںéمںê" Foreground="#F8FAFC" FontWeight="Bold" FontSize="17.5" Margin="0,4,0,16"/>
-                    <Border Background="#113A35" BorderBrush="#26635A" BorderThickness="1.1" CornerRadius="12" Padding="14,12" Margin="0,0,0,20">
+
+                    <!-- Application Identity -->
+                    <TextBlock Text="لوحة القاضي العام"
+                               Foreground="#F8FAFC"
+                               FontWeight="Bold"
+                               FontSize="19"
+                               Margin="0,4,0,18"/>
+
+                    <!-- Judge Information -->
+                    <Border Background="#113A35"
+                            BorderBrush="#26635A"
+                            BorderThickness="1.1"
+                            CornerRadius="12"
+                            Padding="14,12"
+                            Margin="0,0,0,20">
+
                         <StackPanel>
-                            <TextBlock x:Name="TxtJudgeFullName" Text="" Foreground="#F8FAFC" FontWeight="Bold" FontSize="14"/>
-                            <TextBlock x:Name="TxtJudgeCode" Text="" FlowDirection="LeftToRight" Foreground="#99F6E4" FontSize="12" Margin="0,3,0,0"/>
+
+                            <TextBlock x:Name="TxtJudgeFullName"
+                                       Text=""
+                                       Foreground="#F8FAFC"
+                                       FontWeight="Bold"
+                                       FontSize="15"
+                                       TextWrapping="Wrap"/>
+
+                            <TextBlock x:Name="TxtJudgeCode"
+                                       Text=""
+                                       FlowDirection="LeftToRight"
+                                       TextAlignment="Left"
+                                       Foreground="#99F6E4"
+                                       FontSize="12"
+                                       Margin="0,4,0,0"/>
+
                         </StackPanel>
                     </Border>
-                    <Border Background="#113A35" BorderBrush="#26635A" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+
+                    <!-- Pending Cases Counter -->
+                    <Border Background="#113A35"
+                            BorderBrush="#26635A"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="12"
+                            Margin="0,0,0,12">
+
                         <StackPanel>
-                            <TextBlock Text="ںéçàںïں ںéê©«é، / çï§ ںé¢يèïé" Foreground="#B7DFD3" FontSize="12"/>
-                            <TextBlock x:Name="TxtPendingCasesCount" Text="0" Foreground="#6EE7B7" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+
+                            <TextBlock Text="القضايا بانتظار التخصيص"
+                                       Foreground="#B7DFD3"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"/>
+
+                            <TextBlock x:Name="TxtPendingCasesCount"
+                                       Text="0"
+                                       Foreground="#6EE7B7"
+                                       FontSize="25"
+                                       FontWeight="Bold"
+                                       Margin="0,4,0,0"/>
+
                         </StackPanel>
                     </Border>
-                    <Button Content="¢¥§ï£ ںé ïںëں¢" Style="{StaticResource SecondaryBtn}" Height="38" Click="BtnRefresh_Click"/>
+
+                    <!-- Refresh -->
+                    <Button Content="تحديث البيانات"
+                            Style="{StaticResource SecondaryBtn}"
+                            Height="40"
+                            Click="BtnRefresh_Click"/>
+
                 </StackPanel>
-                <Button DockPanel.Dock="Bottom" Content="¢«¤ïé ںé¦©ي¤" Style="{StaticResource LogoutBtn}" Click="BtnLogout_Click"/>
+
+                <!-- Logout -->
+                <Button DockPanel.Dock="Bottom"
+                        Content="تسجيل الخروج"
+                        Style="{StaticResource LogoutBtn}"
+                        Height="40"
+                        Click="BtnLogout_Click"/>
+
             </DockPanel>
         </Border>
+
+        <!-- Main Content -->
         <Grid Grid.Column="1" Margin="20">
+
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <Border CornerRadius="14" Padding="20,14" Margin="0,0,0,14">
+
+            <!-- Header -->
+            <Border CornerRadius="14"
+                    Padding="20,16"
+                    Margin="0,0,0,14">
+
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                         <GradientStop Color="#042F2E" Offset="0"/>
                         <GradientStop Color="#065F46" Offset="1"/>
                     </LinearGradientBrush>
                 </Border.Background>
+
                 <StackPanel>
-                    <TextBlock Text="ںم¢êں§ ںéçàںïں ي¢يھïم ںéڑ¥êںé يںë¢§ں  ںé§هںم" Foreground="#F8FAFC" FontSize="18" FontWeight="Bold"/>
-                    <TextBlock Text="ں¦¢© çàï، éم©à ںéçàں، ںéê¢¦­­ïë ںéڑçé ںë¬نںéںٌ ي¢¬èïé ںéé¤ë، ڑي ںë¢§ں  ê¥ںêَ ê¢ں¥." Foreground="#CCFBF1" FontSize="12.5" Margin="0,4,0,0"/>
+
+                    <TextBlock Text="إدارة القضايا وتخصيص القضاة وتعيين المحامين"
+                               Foreground="#F8FAFC"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               TextWrapping="Wrap"/>
+
+                    <TextBlock Text="اختر القضية المطلوبة، ثم حدد القضاة المناسبين حسب الاختصاص وعدد القضايا النشطة، وبعدها يمكنك تعيين محامي الدفاع المناسب."
+                               Foreground="#CCFBF1"
+                               FontSize="12.5"
+                               Margin="0,6,0,0"
+                               TextWrapping="Wrap"/>
+
                 </StackPanel>
             </Border>
+
+            <!-- Main Workspace -->
             <Grid Grid.Row="1">
+
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="430"/>
                 </Grid.ColumnDefinitions>
-                <Border Background="{StaticResource CardSurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1.1" Padding="18" CornerRadius="14" Margin="0,0,14,0">
+
+                <!-- Submitted Cases -->
+                <Border Background="{StaticResource CardSurfaceBrush}"
+                        BorderBrush="{StaticResource CardBorderBrush}"
+                        BorderThickness="1.1"
+                        Padding="18"
+                        CornerRadius="14"
+                        Margin="0,0,14,0">
+
                     <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="ںéçàںïں ںéيں©§، ééê¥èê،" FontSize="15.5" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}" Margin="0,0,0,10"/>
-                        <DataGrid x:Name="DgSubmittedCases" Style="{StaticResource ModernDataGrid}" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="DgSubmittedCases_SelectionChanged">
+
+                        <TextBlock DockPanel.Dock="Top"
+                                   Text="القضايا المقدمة للمراجعة"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource PrimaryDarkBrush}"
+                                   Margin="0,0,0,12"/>
+
+                        <DataGrid x:Name="DgSubmittedCases"
+                                  Style="{StaticResource ModernDataGrid}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  SelectionChanged="DgSubmittedCases_SelectionChanged"
+                                  NumberSubstitution.Substitution="European">
+
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="©çê ںéçàï،" Binding="{Binding CaseNumber}" Width="130"/>
-                                <DataGridTextColumn Header="ںéمëيںë" Binding="{Binding Title}" Width="*"/>
-                                <DataGridTextColumn Header="ںé¢­ëïه" Binding="{Binding DisplayCategory}" Width="125"/>
-                                <DataGridTextColumn Header="ںé¥ںé،" Binding="{Binding Status}" Width="120"/>
-                                <DataGridTextColumn Header="ê¥ںêï ںé§هںم" Binding="{Binding DefendantLawyerId}" Width="95"/>
+
+                                <DataGridTextColumn Header="رقم القضية"
+                                                    Binding="{Binding CaseNumber}"
+                                                    Width="130"/>
+
+                                <DataGridTextColumn Header="عنوان القضية"
+                                                    Binding="{Binding Title}"
+                                                    Width="*"/>
+
+                                <DataGridTextColumn Header="التصنيف"
+                                                    Binding="{Binding DisplayCategory}"
+                                                    Width="125"/>
+
+                                <DataGridTextColumn Header="الحالة"
+                                                    Binding="{Binding Status}"
+                                                    Width="120"/>
+
+                                <DataGridTextColumn Header="معرّف محامي الدفاع"
+                                                    Binding="{Binding DefendantLawyerId}"
+                                                    Width="115"/>
+
                             </DataGrid.Columns>
+
                         </DataGrid>
+
                     </DockPanel>
                 </Border>
-                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-                    <Border Background="{StaticResource CardSurfaceBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1.1" Padding="18" CornerRadius="14">
+
+                <!-- Case Management Panel -->
+                <ScrollViewer Grid.Column="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+
+                    <Border Background="{StaticResource CardSurfaceBrush}"
+                            BorderBrush="{StaticResource CardBorderBrush}"
+                            BorderThickness="1.1"
+                            Padding="18"
+                            CornerRadius="14">
+
                         <StackPanel>
-                            <TextBlock x:Name="TxtSelectedCaseTitle" Text="ں¦¢© çàï، ڑيéںٌ" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                            <TextBlock Text="ںéçàں، ںéê©¬¥يë ¥«  ںé¢¦­­ ي¥¤ê ںéمêé:" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}" Margin="0,0,0,6"/>
-                            <DataGrid x:Name="DgRecommendedJudges" Style="{StaticResource ModernDataGrid}" Height="165" AutoGenerateColumns="False" CanUserAddRows="False" Margin="0,0,0,10">
+
+                            <!-- Selected Case -->
+                            <TextBlock x:Name="TxtSelectedCaseTitle"
+                                       Text="تفاصيل القضية المحددة"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource PrimaryDarkBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,12"/>
+
+                            <!-- Recommended Judges -->
+                            <TextBlock Text="القضاة المقترحون حسب الاختصاص وعدد القضايا النشطة:"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextMainBrush}"
+                                       FontSize="13"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,8"/>
+
+                            <DataGrid x:Name="DgRecommendedJudges"
+                                      Style="{StaticResource ModernDataGrid}"
+                                      Height="175"
+                                      AutoGenerateColumns="False"
+                                      CanUserAddRows="False"
+                                      NumberSubstitution.Substitution="European"
+                                      Margin="0,0,0,12">
+
                                 <DataGrid.Columns>
-                                    <DataGridCheckBoxColumn Header="ں¦¢ïں©" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="60"/>
-                                    <DataGridTextColumn Header="ںéçںàï" Binding="{Binding FullName}" IsReadOnly="True" Width="*"/>
-                                    <DataGridTextColumn Header="ںé¢¦­­" Binding="{Binding SpecialtyName}" IsReadOnly="True" Width="90"/>
-                                    <DataGridTextColumn Header="ë¬ل،" Binding="{Binding ActiveCasesCount}" IsReadOnly="True" Width="55"/>
-                                    <DataGridTextColumn Header="ںé¥ںé،" Binding="{Binding WorkloadStatus}" IsReadOnly="True" Width="75"/>
+
+                                    <DataGridCheckBoxColumn Header="اختيار"
+                                                            Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                                            Width="60"/>
+
+                                    <DataGridTextColumn Header="اسم القاضي"
+                                                        Binding="{Binding FullName}"
+                                                        IsReadOnly="True"
+                                                        Width="*"/>
+
+                                    <DataGridTextColumn Header="الاختصاص"
+                                                        Binding="{Binding SpecialtyName}"
+                                                        IsReadOnly="True"
+                                                        Width="90"/>
+
+                                    <DataGridTextColumn Header="القضايا النشطة"
+                                                        Binding="{Binding ActiveCasesCount}"
+                                                        IsReadOnly="True"
+                                                        Width="85"/>
+
+                                    <DataGridTextColumn Header="حالة العمل"
+                                                        Binding="{Binding WorkloadStatus}"
+                                                        IsReadOnly="True"
+                                                        Width="80"/>
+
                                 </DataGrid.Columns>
+
                             </DataGrid>
-                            <Button Content="ںم¢êں§ ںéçàï، ي¢¬èïé ںéé¤ë،" Style="{StaticResource PrimaryBtn}" Height="38" Margin="0,0,0,14" Click="BtnApproveAssign_Click"/>
-                            <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,0,0,12"/>
-                            <TextBlock Text="ںë¢§ں  ê¥ںêَ ê¢ں¥ éé§هںم مë ںéê§مî مéïى:" FontWeight="SemiBold" Foreground="#065F46" Margin="0,0,0,6"/>
-                            <ComboBox x:Name="CmbLawyerTypeFilter" Style="{StaticResource ModernComboBox}" Height="36" Margin="0,0,0,8" SelectionChanged="CmbLawyerTypeFilter_SelectionChanged">
-                                <ComboBoxItem Content="ںéèé (ê¥èê، يڑ¥©ں©)" Tag="0" IsSelected="True"/>
-                                <ComboBoxItem Content="ê¥ںêï ê¥èê، (CourtLawyer)" Tag="1"/>
-                                <ComboBoxItem Content="ê¥ںêï ¥© (PrivateLawyer)" Tag="2"/>
+
+                            <!-- Assign Committee -->
+                            <Button Content="اعتماد القضاة وتشكيل لجنة القضية"
+                                    Style="{StaticResource PrimaryBtn}"
+                                    Height="42"
+                                    Margin="0,0,0,16"
+                                    Click="BtnApproveAssign_Click"/>
+
+                            <Border Height="1"
+                                    Background="{StaticResource BorderSubtleBrush}"
+                                    Margin="0,0,0,14"/>
+
+                            <!-- Lawyer Assignment -->
+                            <TextBlock Text="تعيين محامي دفاع متاح"
+                                       FontWeight="Bold"
+                                       Foreground="#065F46"
+                                       FontSize="15"
+                                       Margin="0,0,0,8"/>
+
+                            <TextBlock Text="نوع المحامي:"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextMainBrush}"
+                                       Margin="0,0,0,5"/>
+
+                            <ComboBox x:Name="CmbLawyerTypeFilter"
+                                      Style="{StaticResource ModernComboBox}"
+                                      Height="38"
+                                      FlowDirection="RightToLeft"
+                                      Margin="0,0,0,10"
+                                      SelectionChanged="CmbLawyerTypeFilter_SelectionChanged">
+
+                                <ComboBoxItem Content="جميع أنواع المحامين المتاحين"
+                                              Tag="0"
+                                              IsSelected="True"/>
+
+                                <ComboBoxItem Content="محامي محكمة (CourtLawyer)"
+                                              Tag="1"/>
+
+                                <ComboBoxItem Content="محامي حر (PrivateLawyer)"
+                                              Tag="2"/>
+
                             </ComboBox>
-                            <ComboBox x:Name="CmbAvailableLawyers" DisplayMemberPath="FullName" SelectedValuePath="LawyerId" Style="{StaticResource ModernComboBox}" Height="36" Margin="0,0,0,8"/>
-                            <Button Content="‌©«ںé ‌¬مں© ںë¢§ں  ééê¥ںêï" Style="{StaticResource SecondaryBtn}" Height="36" Click="BtnAppointLawyer_Click"/>
+
+                            <TextBlock Text="اختر محامي الدفاع:"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextMainBrush}"
+                                       Margin="0,0,0,5"/>
+
+                            <ComboBox x:Name="CmbAvailableLawyers"
+                                      DisplayMemberPath="FullName"
+                                      SelectedValuePath="LawyerId"
+                                      Style="{StaticResource ModernComboBox}"
+                                      Height="38"
+                                      FlowDirection="RightToLeft"
+                                      Margin="0,0,0,12"/>
+
+                            <!-- Appoint Lawyer -->
+                            <Button Content="تعيين محامي الدفاع المختار"
+                                    Style="{StaticResource SecondaryBtn}"
+                                    Height="40"
+                                    Click="BtnAppointLawyer_Click"/>
+
                         </StackPanel>
                     </Border>
                 </ScrollViewer>

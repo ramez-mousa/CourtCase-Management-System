@@ -4,7 +4,7 @@
         Title="تسجيل الدخول - إدارة القضايا القضائية"
         Height="580" Width="880"
         ResizeMode="NoResize"
-        WindowStartupLocation="CenterScreen"
+        WindowStartupLocation="CenterScreen" Language="ar-SA" FontFamily="Tahoma"
         FlowDirection="RightToLeft"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
@@ -71,10 +71,10 @@
                         <TextBlock Text="أدخل بيانات الحساب للمتابعة إلى لوحة العمل" FontSize="13" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,26"/>
 
                         <TextBlock Text="رمز المستخدم" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}" Margin="0,0,0,7"/>
-                        <TextBox x:Name="TxtUserCode" Style="{StaticResource ModernTextBox}" FlowDirection="LeftToRight" Height="44" Margin="0,0,0,16"/>
+                        <TextBox x:Name="TxtUserCode" Style="{StaticResource ModernTextBox}" FlowDirection="RightToLeft" NumberSubstitution.Substitution="European" Height="44" Margin="0,0,0,16"/>
 
                         <TextBlock Text="كلمة المرور" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}" Margin="0,0,0,7"/>
-                        <PasswordBox x:Name="TxtPassword" Style="{StaticResource ModernPasswordBox}" FlowDirection="LeftToRight" Height="44" Margin="0,0,0,24"/>
+                        <PasswordBox x:Name="TxtPassword" Style="{StaticResource ModernPasswordBox}" FlowDirection="RightToLeft" NumberSubstitution.Substitution="European" Height="44" Margin="0,0,0,24"/>
 
                         <Button x:Name="BtnLogin" Content="تسجيل الدخول" Style="{StaticResource PrimaryBtn}" Height="46" FontSize="14.5" Click="BtnLogin_Click"/>
 

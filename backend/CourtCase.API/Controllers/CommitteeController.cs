@@ -22,6 +22,13 @@ public class CommitteeController : ControllerBase
         return Ok(judges);
     }
 
+    [HttpGet("judges/recommended")]
+    public async Task<ActionResult<List<JudgeSummaryDto>>> GetRecommendedJudges([FromQuery] int? categoryId)
+    {
+        var judges = await _committeeService.GetRecommendedJudgesAsync(categoryId);
+        return Ok(judges);
+    }
+
     [HttpGet("categories")]
     public async Task<ActionResult<List<CrimeCategoryDto>>> GetCategories()
     {
@@ -39,6 +46,37 @@ public class CommitteeController : ControllerBase
         }
 
         return Ok(new { message = "تم تشكيل اللجنة بنجاح." });
+    }
+
+    [HttpPost("cases/{caseId:int}/appoint-lawyer")]
+    public async Task<ActionResult<DefenseRequestDto>> AppointLawyer(int caseId, [FromBody] AppointLawyerDto dto)
+    {
+        var (success, errorMessage, data) = await _committeeService.AppointLawyerAsync(caseId, dto);
+        if (!success || data is null)
+        {
+            return BadRequest(new { message = errorMessage ?? "تعذر انتداب المحامي." });
+        }
+
+        return Ok(data);
+    }
+
+    [HttpPost("cases/{caseId:int}/sessions/next")]
+    public async Task<IActionResult> ScheduleNextSession(int caseId, [FromBody] NextSessionRequestDto dto)
+    {
+        var (success, errorMessage, session) = await _committeeService.ScheduleNextSessionAsync(caseId, dto);
+        if (!success || session is null)
+        {
+            return BadRequest(new { message = errorMessage ?? "تعذر جدولة الجلسة القادمة." });
+        }
+
+        return Ok(new
+        {
+            session.CaseId,
+            session.SessionNumber,
+            session.ScheduledAt,
+            session.IsVerdictSession,
+            message = $"تمت جدولة الجلسة رقم ({session.SessionNumber}) بنجاح"
+        });
     }
 
     [HttpPut("cases/{caseId:int}/notes")]

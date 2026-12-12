@@ -37,7 +37,9 @@ public class AuthService
                 UserId = lawyer.LawyerId,
                 UserCode = lawyer.LawyerCode,
                 FullName = lawyer.FullName,
-                Role = UserRole.Lawyer
+                Role = UserRole.Lawyer,
+                LawyerType = (int)lawyer.LawyerType,
+                IsAvailable = lawyer.IsAvailable
             };
         }
 
@@ -52,7 +54,9 @@ public class AuthService
                 UserId = judge.JudgeId,
                 UserCode = judge.JudgeCode,
                 FullName = judge.FullName,
-                Role = judge.IsGeneralJudge ? UserRole.GeneralJudge : UserRole.CommitteeJudge
+                Role = judge.IsGeneralJudge ? UserRole.GeneralJudge : UserRole.CommitteeJudge,
+                SpecialtyCategoryId = judge.SpecialtyCategoryId,
+                IsAvailable = judge.IsAvailable
             };
         }
 
